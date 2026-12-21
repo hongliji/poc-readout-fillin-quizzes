@@ -139,30 +139,73 @@ const totalQuestions = quiz.questions.length;
   nextQuiz={nextQuiz}
 >
   <!-- Instructions & Control Bar -->
-  <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-    <div>
-      <h2 class="font-semibold text-slate-900 text-lg flex items-center gap-2">
-        <i class="fa-solid fa-circle-info text-indigo-500"></i> 填充題，如何作答
-      </h2>
-      <p class="text-sm text-slate-600 mt-1">
-        根據開頭、結尾的字母，在空格處填入正確的英語單字，記得調整時態。點擊每題的「Read out」可展開完整例句並同步高亮朗讀。
-      </p>
+  <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 mb-8 flex flex-col gap-4">
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div>
+        <h2 class="font-semibold text-slate-900 text-lg flex items-center gap-2">
+          <i class="fa-solid fa-circle-info text-indigo-500"></i> 填充題，如何作答
+        </h2>
+        <p class="text-sm text-slate-600 mt-1">
+          根據開頭、結尾的字母，在空格處填入正確的英語單字，記得調整時態。點擊每題的「Read out」可展開完整例句並同步高亮朗讀。
+        </p>
+      </div>
+      <div class="flex items-center gap-3 w-full sm:w-auto shrink-0">
+        <button
+          id="btn-check-all"
+          type="button"
+          class="flex-1 sm:flex-initial px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <i class="fa-solid fa-check"></i> 開始評分
+        </button>
+        <button
+          id="btn-reset"
+          type="button"
+          class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-xl transition flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <i class="fa-solid fa-rotate-right"></i> 清除重來
+        </button>
+      </div>
     </div>
-    <div class="flex items-center gap-3 w-full sm:w-auto">
-      <button
-        id="btn-check-all"
-        type="button"
-        class="flex-1 sm:flex-initial px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"
-      >
-        <i class="fa-solid fa-check"></i> 開始評分
-      </button>
-      <button
-        id="btn-reset"
-        type="button"
-        class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-xl transition flex items-center justify-center gap-2 cursor-pointer"
-      >
-        <i class="fa-solid fa-rotate-right"></i> 清除重來
-      </button>
+
+    <div
+      class="speech-controls"
+      id="speechControls"
+      role="region"
+      aria-label="朗讀語音與語速設定"
+    >
+      <div class="speech-control-group voice-group">
+        <label for="voiceSelect" class="speech-label">
+          <i class="fa-solid fa-microphone-lines text-indigo-500" aria-hidden="true"></i>
+          <span>Voice</span>
+        </label>
+        <select id="voiceSelect" class="voice-select" aria-label="Voice">
+          <option value="">Loading voices...</option>
+        </select>
+      </div>
+      <div class="speech-control-group speed-group">
+        <label for="speedRange" class="speech-label">
+          <i class="fa-solid fa-gauge-high text-indigo-500" aria-hidden="true"></i>
+          <span>Speed</span>
+        </label>
+        <input
+          type="range"
+          id="speedRange"
+          class="speed-range"
+          min="0.5"
+          max="2.0"
+          step="0.1"
+          value="1.0"
+          aria-label="Speed"
+        />
+        <button
+          type="button"
+          class="speed-value"
+          id="speedValue"
+          title="Reset speed to 1.0x"
+        >
+          1.0x
+        </button>
+      </div>
     </div>
   </div>
 
@@ -210,24 +253,38 @@ const totalQuestions = quiz.questions.length;
   const summaryTitle = document.getElementById('summary-title');
   const summaryText = document.getElementById('summary-text');
   const btnRestartSummary = document.getElementById('btn-restart-summary');
+  const speechControls = document.getElementById('speechControls');
+  const voiceSelect = document.getElementById('voiceSelect');
+  const speedRange = document.getElementById('speedRange');
+  const speedValue = document.getElementById('speedValue');
 
   // --- Read Out (Web Speech API) State ---
   const VOICE_STORAGE_KEY = 'fillin-readout-voice';
   const RATE_STORAGE_KEY = 'fillin-readout-rate';
-  const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
+  const speechSupported =
+    typeof window !== 'undefined' &&
+    'speechSynthesis' in window &&
+    typeof window.SpeechSynthesisUtterance !== 'undefined';
+  const synth = speechSupported ? window.speechSynthesis : null;
 
   let voices = [];
   let selectedVoiceURI = '';
   let selectedRate = 1.0;
 
-  try {
-    selectedVoiceURI = localStorage.getItem(VOICE_STORAGE_KEY) || '';
-    const savedRate = parseFloat(localStorage.getItem(RATE_STORAGE_KEY) || '');
-    if (!Number.isNaN(savedRate) && savedRate >= 0.5 && savedRate <= 2.0) {
-      selectedRate = savedRate;
+  function safeReadStorage(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch {
+      return null;
     }
-  } catch {
-    // Ignore storage access errors in restricted browsing modes
+  }
+
+  function safeWriteStorage(key, value) {
+    try {
+      window.localStorage.setItem(key, value);
+    } catch {
+      // Ignore storage access errors in restricted browsing modes
+    }
   }
 
   const wordEntriesByQuestion = new Map(); // questionId -> [{ word, start, end, element }]
@@ -253,10 +310,13 @@ const totalQuestions = quiz.questions.length;
                   type="button"
                   id="readout-btn-${q.id}"
                   onclick="handleReadOutClick(${q.id})"
+                  aria-expanded="false"
+                  aria-controls="readout-drawer-${q.id}"
+                  aria-pressed="false"
                   class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 hover:text-indigo-700 border border-indigo-200/70 transition flex items-center gap-1.5 cursor-pointer"
                 >
-                  <i class="fa-solid fa-volume-high"></i>
-                  <span>Read out</span>
+                  <i id="readout-btn-icon-${q.id}" class="fa-solid fa-volume-high"></i>
+                  <span id="readout-btn-label-${q.id}">Read out</span>
                 </button>
                 <button
                   type="button"
@@ -366,53 +426,6 @@ const totalQuestions = quiz.questions.length;
                     class="rounded-xl bg-white/90 border border-indigo-100/80 px-4 py-3.5 text-base sm:text-lg leading-relaxed text-slate-700 font-medium flex flex-wrap items-center shadow-sm"
                     aria-live="polite"
                   ></div>
-
-                  <!-- Voice & Speed Controls -->
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-indigo-100/80">
-                    <div class="space-y-1.5">
-                      <label for="readout-voice-${q.id}" class="flex items-center gap-1.5 text-xs font-semibold text-slate-600">
-                        <i class="fa-solid fa-microphone-lines text-indigo-500"></i>
-                        <span>English Voice</span>
-                      </label>
-                      <select
-                        id="readout-voice-${q.id}"
-                        onchange="handleVoiceChange(this.value, ${q.id})"
-                        class="readout-voice-select w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-medium text-slate-800 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition cursor-pointer"
-                      >
-                        <option value="">Loading voices...</option>
-                      </select>
-                    </div>
-
-                    <div class="space-y-1.5">
-                      <div class="flex items-center justify-between">
-                        <label for="readout-speed-${q.id}" class="flex items-center gap-1.5 text-xs font-semibold text-slate-600">
-                          <i class="fa-solid fa-gauge-high text-indigo-500"></i>
-                          <span>Reading Speed</span>
-                        </label>
-                        <span
-                          id="readout-speed-val-${q.id}"
-                          class="readout-speed-value px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-xs font-bold tabular-nums"
-                        >${selectedRate.toFixed(1)}x</span>
-                      </div>
-                      <input
-                        id="readout-speed-${q.id}"
-                        type="range"
-                        min="0.5"
-                        max="2.0"
-                        step="0.1"
-                        value="${selectedRate.toFixed(1)}"
-                        oninput="handleSpeedInput(this.value)"
-                        onchange="handleSpeedChange(this.value, ${q.id})"
-                        class="readout-speed-slider w-full speed-slider"
-                      />
-                      <div class="flex justify-between text-[11px] text-slate-400 font-medium">
-                        <span>0.5x Slow</span>
-                        <span>1.0x Normal</span>
-                        <span>1.5x Fast</span>
-                        <span>2.0x</span>
-                      </div>
-                    </div>
-                  </div>
                 </div>
               </div>
             </div>
@@ -425,8 +438,6 @@ const totalQuestions = quiz.questions.length;
     questionsData.forEach((q) => {
       renderReadoutSentence(q);
     });
-    populateVoices();
-    syncSpeedControls(selectedRate);
     updateScore();
   }
 
@@ -521,6 +532,8 @@ const totalQuestions = quiz.questions.length;
     const pauseIcon = document.getElementById(`readout-pause-icon-${id}`);
     const stopBtn = document.getElementById(`readout-stop-${id}`);
     const topBtn = document.getElementById(`readout-btn-${id}`);
+    const topBtnIcon = document.getElementById(`readout-btn-icon-${id}`);
+    const topBtnLabel = document.getElementById(`readout-btn-label-${id}`);
 
     if (pauseBtn) pauseBtn.disabled = !isPlaying;
     if (stopBtn) stopBtn.disabled = !isPlaying;
@@ -536,6 +549,7 @@ const totalQuestions = quiz.questions.length;
     }
 
     if (topBtn) {
+      topBtn.setAttribute('aria-pressed', isPlaying ? 'true' : 'false');
       if (isPlaying) {
         topBtn.classList.remove(
           'bg-indigo-50',
@@ -545,19 +559,21 @@ const totalQuestions = quiz.questions.length;
           'border-indigo-200/70'
         );
         topBtn.classList.add(
-          'bg-indigo-600',
-          'text-white',
-          'hover:bg-indigo-700',
-          'hover:text-white',
-          'border-indigo-600'
+          'bg-rose-50',
+          'text-rose-700',
+          'hover:bg-rose-100',
+          'hover:text-rose-800',
+          'border-rose-300'
         );
+        if (topBtnIcon) topBtnIcon.className = 'fa-solid fa-stop';
+        if (topBtnLabel) topBtnLabel.textContent = 'Stop';
       } else {
         topBtn.classList.remove(
-          'bg-indigo-600',
-          'text-white',
-          'hover:bg-indigo-700',
-          'hover:text-white',
-          'border-indigo-600'
+          'bg-rose-50',
+          'text-rose-700',
+          'hover:bg-rose-100',
+          'hover:text-rose-800',
+          'border-rose-300'
         );
         topBtn.classList.add(
           'bg-indigo-50',
@@ -566,6 +582,8 @@ const totalQuestions = quiz.questions.length;
           'hover:text-indigo-700',
           'border-indigo-200/70'
         );
+        if (topBtnIcon) topBtnIcon.className = 'fa-solid fa-volume-high';
+        if (topBtnLabel) topBtnLabel.textContent = 'Read out';
       }
     }
   }
@@ -649,78 +667,179 @@ const totalQuestions = quiz.questions.length;
     }
   }
 
+  function pickDefaultVoice(voiceList) {
+    if (!voiceList.length) return null;
+    const savedURI = safeReadStorage(VOICE_STORAGE_KEY);
+    if (savedURI) {
+      const saved = voiceList.find((v) => v.voiceURI === savedURI);
+      if (saved) return saved;
+    }
+    const preferred =
+      voiceList.find((v) => /^en-US$/i.test(v.lang) && v.default) ||
+      voiceList.find(
+        (v) => /^en-US$/i.test(v.lang) && /google|aria|samantha|natural/i.test(v.name)
+      ) ||
+      voiceList.find((v) => /^en-US$/i.test(v.lang)) ||
+      voiceList.find((v) => /^en(-|_)/i.test(v.lang)) ||
+      voiceList.find((v) => v.default) ||
+      voiceList[0];
+    return preferred || null;
+  }
+
+  function getSelectedVoice() {
+    if (!voices.length) return null;
+    if (selectedVoiceURI) {
+      const matched = voices.find((v) => v.voiceURI === selectedVoiceURI);
+      if (matched) return matched;
+    }
+    return voices[0] || null;
+  }
+
   function populateVoices() {
-    const selects = document.querySelectorAll('.readout-voice-select');
-    if (!synth) {
-      selects.forEach((select) => {
-        select.innerHTML = '<option value="">Web Speech API not supported</option>';
-        select.disabled = true;
+    if (!speechSupported || !voiceSelect) return;
+    const rawVoices = synth.getVoices() || [];
+
+    const englishVoices = rawVoices
+      .filter((v) => /^en(\b|-|_)/i.test(v.lang || ''))
+      .sort((a, b) => {
+        const aUS = /^en-US$/i.test(a.lang) ? 0 : /^en-GB$/i.test(a.lang) ? 1 : 2;
+        const bUS = /^en-US$/i.test(b.lang) ? 0 : /^en-GB$/i.test(b.lang) ? 1 : 2;
+        if (aUS !== bUS) return aUS - bUS;
+        return a.name.localeCompare(b.name);
       });
+
+    const otherVoices = rawVoices
+      .filter((v) => !/^en(\b|-|_)/i.test(v.lang || ''))
+      .sort((a, b) => a.lang.localeCompare(b.lang) || a.name.localeCompare(b.name));
+
+    voices = [...englishVoices, ...otherVoices];
+    voiceSelect.innerHTML = '';
+
+    if (!voices.length) {
+      const opt = document.createElement('option');
+      opt.value = '';
+      opt.textContent = 'Default browser voice';
+      voiceSelect.appendChild(opt);
       return;
     }
 
-    const allVoices = synth.getVoices();
-    if (!allVoices.length) {
-      selects.forEach((select) => {
-        select.innerHTML = '<option value="">Default English voice</option>';
-      });
+    const createVoiceOption = (v) => {
+      const opt = document.createElement('option');
+      opt.value = v.voiceURI;
+      opt.textContent = `${v.name} (${v.lang})`;
+      return opt;
+    };
+
+    if (englishVoices.length > 0 && otherVoices.length > 0) {
+      const enGroup = document.createElement('optgroup');
+      enGroup.label = 'English Voices';
+      englishVoices.forEach((v) => enGroup.appendChild(createVoiceOption(v)));
+      voiceSelect.appendChild(enGroup);
+
+      const otherGroup = document.createElement('optgroup');
+      otherGroup.label = 'Other Voices';
+      otherVoices.forEach((v) => otherGroup.appendChild(createVoiceOption(v)));
+      voiceSelect.appendChild(otherGroup);
+    } else {
+      voices.forEach((v) => voiceSelect.appendChild(createVoiceOption(v)));
+    }
+
+    const stillExists =
+      selectedVoiceURI && voices.some((v) => v.voiceURI === selectedVoiceURI);
+
+    if (!stillExists) {
+      const chosen = pickDefaultVoice(voices);
+      selectedVoiceURI = chosen ? chosen.voiceURI : '';
+    }
+
+    if (selectedVoiceURI) {
+      voiceSelect.value = selectedVoiceURI;
+    }
+  }
+
+  function updateSpeedDisplay(rate) {
+    if (!Number.isFinite(rate)) return;
+    const clamped = Math.max(0.5, Math.min(2.0, Math.round(rate * 10) / 10));
+    selectedRate = clamped;
+    if (speedRange) speedRange.value = clamped.toFixed(1);
+    if (speedValue) speedValue.textContent = `${clamped.toFixed(1)}x`;
+  }
+
+  function initSpeechControls() {
+    const savedRate = Number.parseFloat(safeReadStorage(RATE_STORAGE_KEY) || '');
+    if (Number.isFinite(savedRate) && savedRate >= 0.5 && savedRate <= 2.0) {
+      updateSpeedDisplay(savedRate);
+    } else {
+      updateSpeedDisplay(1.0);
+    }
+
+    if (!speechSupported) {
+      if (speechControls) {
+        speechControls.innerHTML =
+          '<span class="speech-unsupported"><i class="fa-solid fa-volume-xmark" aria-hidden="true"></i> 此瀏覽器不支援語音朗讀功能</span>';
+      }
       return;
     }
 
-    const englishVoices = allVoices.filter(
-      (v) => v.lang && v.lang.toLowerCase().startsWith('en')
-    );
-    voices = englishVoices.length > 0 ? [...englishVoices] : [...allVoices];
-
-    voices.sort((a, b) => {
-      const aScore = (a.name.includes('Google') ? 2 : 0) + (a.lang === 'en-US' ? 1 : 0);
-      const bScore = (b.name.includes('Google') ? 2 : 0) + (b.lang === 'en-US' ? 1 : 0);
-      if (bScore !== aScore) return bScore - aScore;
-      return a.name.localeCompare(b.name);
-    });
-
-    if (!selectedVoiceURI || !voices.some((v) => v.voiceURI === selectedVoiceURI)) {
-      selectedVoiceURI = voices[0]?.voiceURI || '';
+    populateVoices();
+    if (typeof synth.addEventListener === 'function') {
+      synth.addEventListener('voiceschanged', populateVoices);
+    } else {
+      synth.onvoiceschanged = populateVoices;
+    }
+    if (!voices.length) {
+      window.setTimeout(populateVoices, 300);
     }
 
-    selects.forEach((select) => {
-      select.innerHTML = '';
-      voices.forEach((voice) => {
-        const option = document.createElement('option');
-        option.value = voice.voiceURI;
-        option.textContent = `${voice.name} (${voice.lang})${voice.default ? ' — Default' : ''}`;
-        select.appendChild(option);
+    if (voiceSelect) {
+      voiceSelect.addEventListener('change', () => {
+        selectedVoiceURI = voiceSelect.value;
+        safeWriteStorage(VOICE_STORAGE_KEY, selectedVoiceURI);
+        if (activeQuestionId !== null) {
+          window.startQuestionReadout(activeQuestionId);
+        }
       });
-      if (selectedVoiceURI) {
-        select.value = selectedVoiceURI;
-      }
-      select.disabled = false;
-    });
-  }
+    }
 
-  function syncVoiceControls(voiceURI) {
-    document.querySelectorAll('.readout-voice-select').forEach((select) => {
-      if (select.value !== voiceURI) {
-        select.value = voiceURI;
-      }
-    });
-  }
+    if (speedRange) {
+      speedRange.addEventListener('input', () => {
+        updateSpeedDisplay(Number.parseFloat(speedRange.value));
+        safeWriteStorage(RATE_STORAGE_KEY, selectedRate.toFixed(1));
+      });
+      speedRange.addEventListener('change', () => {
+        updateSpeedDisplay(Number.parseFloat(speedRange.value));
+        safeWriteStorage(RATE_STORAGE_KEY, selectedRate.toFixed(1));
+        if (activeQuestionId !== null) {
+          window.startQuestionReadout(activeQuestionId);
+        }
+      });
+    }
 
-  function syncSpeedControls(rate) {
-    const formatted = rate.toFixed(1);
-    document.querySelectorAll('.readout-speed-slider').forEach((slider) => {
-      slider.value = formatted;
-    });
-    document.querySelectorAll('.readout-speed-value').forEach((badge) => {
-      badge.textContent = `${formatted}x`;
-    });
+    if (speedValue) {
+      speedValue.addEventListener('click', () => {
+        updateSpeedDisplay(1.0);
+        safeWriteStorage(RATE_STORAGE_KEY, '1.0');
+        if (activeQuestionId !== null) {
+          window.startQuestionReadout(activeQuestionId);
+        }
+      });
+    }
+
+    window.addEventListener('pagehide', stopAnyActiveReadout);
+    window.addEventListener('beforeunload', stopAnyActiveReadout);
   }
 
   function stopAnyActiveReadout() {
     playbackToken++;
     clearFallbackTimer();
     if (synth) {
-      synth.cancel();
+      try {
+        if (synth.speaking || synth.pending || synth.paused) {
+          synth.cancel();
+        }
+      } catch {
+        // Ignore cancel errors
+      }
     }
     if (activeQuestionId !== null) {
       resetQuestionHighlights(activeQuestionId);
@@ -734,10 +853,18 @@ const totalQuestions = quiz.questions.length;
   }
 
   window.handleReadOutClick = function (id) {
+    if (activeQuestionId === id) {
+      stopAnyActiveReadout();
+      return;
+    }
     const drawer = document.getElementById(`readout-drawer-${id}`);
     if (drawer && !drawer.classList.contains('is-open')) {
       drawer.classList.add('is-open');
       drawer.setAttribute('aria-hidden', 'false');
+    }
+    const topBtn = document.getElementById(`readout-btn-${id}`);
+    if (topBtn) {
+      topBtn.setAttribute('aria-expanded', 'true');
     }
     window.startQuestionReadout(id);
   };
@@ -751,13 +878,17 @@ const totalQuestions = quiz.questions.length;
       drawer.classList.add('is-open');
       drawer.setAttribute('aria-hidden', 'false');
     }
+    const topBtn = document.getElementById(`readout-btn-${id}`);
+    if (topBtn) {
+      topBtn.setAttribute('aria-expanded', 'true');
+    }
 
     hideReadoutError(id);
 
-    if (!synth) {
+    if (!speechSupported || !synth) {
       showReadoutError(
         id,
-        'Sorry, your browser does not support the Web Speech API. Please try Chrome, Edge, or Safari.'
+        '此瀏覽器不支援語音朗讀功能。請改用 Chrome、Edge 或 Safari。'
       );
       return;
     }
@@ -781,13 +912,13 @@ const totalQuestions = quiz.questions.length;
     fallbackWordIndex = 0;
 
     try {
-      const utterance = new SpeechSynthesisUtterance(fullText);
+      const utterance = new window.SpeechSynthesisUtterance(fullText);
       currentUtterance = utterance;
 
-      const chosenVoice = voices.find((v) => v.voiceURI === selectedVoiceURI) || voices[0];
+      const chosenVoice = getSelectedVoice();
       if (chosenVoice) {
         utterance.voice = chosenVoice;
-        utterance.lang = chosenVoice.lang;
+        utterance.lang = chosenVoice.lang || 'en-US';
       } else {
         utterance.lang = 'en-US';
       }
@@ -851,6 +982,9 @@ const totalQuestions = quiz.questions.length;
 
       setReadoutStatus(id, 'speaking', 'Reading...');
       setReadoutButtons(id, true, false);
+      if (synth.paused) {
+        synth.resume();
+      }
       synth.speak(utterance);
     } catch {
       clearFallbackTimer();
@@ -901,37 +1035,9 @@ const totalQuestions = quiz.questions.length;
       drawer.classList.remove('is-open');
       drawer.setAttribute('aria-hidden', 'true');
     }
-  };
-
-  window.handleVoiceChange = function (voiceURI, id) {
-    selectedVoiceURI = voiceURI;
-    syncVoiceControls(voiceURI);
-    try {
-      localStorage.setItem(VOICE_STORAGE_KEY, voiceURI);
-    } catch {
-      // Ignore storage errors
-    }
-    if (activeQuestionId === id && !isPaused) {
-      window.startQuestionReadout(id);
-    }
-  };
-
-  window.handleSpeedInput = function (value) {
-    const parsed = parseFloat(value);
-    if (Number.isNaN(parsed)) return;
-    selectedRate = Math.min(2.0, Math.max(0.5, parsed));
-    syncSpeedControls(selectedRate);
-    try {
-      localStorage.setItem(RATE_STORAGE_KEY, selectedRate.toFixed(1));
-    } catch {
-      // Ignore storage errors
-    }
-  };
-
-  window.handleSpeedChange = function (value, id) {
-    window.handleSpeedInput(value);
-    if (activeQuestionId === id && !isPaused) {
-      window.startQuestionReadout(id);
+    const topBtn = document.getElementById(`readout-btn-${id}`);
+    if (topBtn) {
+      topBtn.setAttribute('aria-expanded', 'false');
     }
   };
 
@@ -1044,6 +1150,10 @@ const totalQuestions = quiz.questions.length;
         drawer.classList.remove('is-open');
         drawer.setAttribute('aria-hidden', 'true');
       }
+      const topBtn = document.getElementById(`readout-btn-${q.id}`);
+      if (topBtn) {
+        topBtn.setAttribute('aria-expanded', 'false');
+      }
     });
 
     summaryCard.classList.add('hidden');
@@ -1055,12 +1165,6 @@ const totalQuestions = quiz.questions.length;
   btnReset.addEventListener('click', resetQuiz);
   btnRestartSummary.addEventListener('click', resetQuiz);
 
-  if (synth && typeof synth.onvoiceschanged !== 'undefined') {
-    synth.onvoiceschanged = populateVoices;
-  }
-
-  window.addEventListener('pagehide', stopAnyActiveReadout);
-  window.addEventListener('beforeunload', stopAnyActiveReadout);
-
+  initSpeechControls();
   renderQuestions();
 </script>

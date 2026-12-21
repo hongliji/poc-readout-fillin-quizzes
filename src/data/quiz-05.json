@@ -1,65 +1,65 @@
 {
   "slug": "quiz-05",
-  "title": "龍騰英語高一上學期第七課字彙練習，(Set 05)",
-  "heading": "龍騰英語高一上學期第七課字彙練習，(Set 05)",
+  "title": "龍騰英語高一上學期第八課字彙練習，(Set 05)",
+  "heading": "龍騰英語高一上學期第八課字彙練習，(Set 05)",
   "subtitle": "英語字彙填充題練習",
   "footerText": "多作答、多練習，讓課文用到的英語單字加深印象。",
   "questions": [
-  {
-    "id": 29,
-    "clue": "t__s o_f",
-    "answer": "tons of",
-    "sentenceBefore": "Before the final exam, our teacher gave us ",
-    "sentenceAfter": " practice worksheets to help us review key grammar points.",
-    "hint": "片語「大量的、許多的」，可修飾可數或不可數名詞。"
-  },
-  {
-    "id": 30,
-    "clue": "l__k f__r",
-    "answer": "look for",
-    "sentenceBefore": "Volunteers spent the whole afternoon helping the elderly woman ",
-    "sentenceAfter": " her missing house keys in the park.",
-    "hint": "片語「尋找」，用於 help + 受詞 + (to) V 結構中。"
-  },
-  {
-    "id": 31,
-    "clue": "m__e a l____g",
-    "answer": "make a living",
-    "sentenceBefore": "Many street performers in the city center ",
-    "sentenceAfter": " by playing music and painting portraits for tourists.",
-    "hint": "片語「謀生、維持生計」，常見搭配為 make a living by + V-ing。"
-  },
-  {
-    "id": 32,
-    "clue": "l__k f_____d t_o",
-    "answer": "look forward to",
-    "sentenceBefore": "All the students ",
-    "sentenceAfter": " visiting the science museum next Friday after finishing their midterm tests.",
-    "hint": "片語「期待、盼望」，注意其中的 to 為介系詞，後方須接動名詞（visiting）。"
-  },
-  {
-    "id": 33,
-    "clue": "g__t c_____d a___y",
-    "answer": "get carried away",
-    "sentenceBefore": "Don't ",
-    "sentenceAfter": " when shopping online during big sales, or you will end up spending far beyond your budget.",
-    "hint": "片語「過度興奮、得意忘形、失去理智」，助動詞 Don't 之後用原形。"
-  },
-  {
-    "id": 34,
-    "clue": "c__e o__t o_f",
-    "answer": "come out of",
-    "sentenceBefore": "A wonderful new friendship can sometimes ",
-    "sentenceAfter": " a simple conversation with a stranger on a train.",
-    "hint": "片語「由……產生、從……中出現」，情態助動詞 can 之後用原形動詞。"
-  },
-  {
-    "id": 35,
-    "clue": "a_s s__n a_s",
-    "answer": "as soon as",
-    "sentenceBefore": "Please send me a text message ",
-    "sentenceAfter": " your flight lands at the airport so I can pick you up.",
-    "hint": "連接詞片語「一……就……」，引導時間副詞子句。"
-  }
- ]
+    {
+      "id": 1,
+      "clue": "a________s",
+      "answer": "awareness",
+      "sentenceBefore": "Consumer education programs help raise public ",
+      "sentenceAfter": " of how advertising influences daily buying habits.",
+      "hint": "名詞「意識、認知」，raise awareness of... 意為「提高對……的意識」。"
+    },
+    {
+      "id": 2,
+      "clue": "e_e l___l",
+      "answer": "eye level",
+      "sentenceBefore": "Supermarkets usually place the most expensive brands at ",
+      "sentenceAfter": " so shoppers notice them first.",
+      "hint": "名詞片語「視線高度、與眼睛齊平的位置」，常搭配介系詞 at（at eye level）。"
+    },
+    {
+      "id": 3,
+      "clue": "a________m",
+      "answer": "aim",
+      "sentenceBefore": "The main ",
+      "sentenceAfter": " of placing snacks near the checkout counter is to encourage last-minute additions to the basket.",
+      "hint": "名詞「目的、目標」，受定冠詞 The 與形容詞 main 修飾。"
+    },
+    {
+      "id": 4,
+      "clue": "t__e a_______e o_f",
+      "answer": "take advantage of",
+      "sentenceBefore": "Smart shoppers ",
+      "sentenceAfter": " seasonal discounts to stock up on household supplies they regularly use.",
+      "hint": "片語「利用、善用」，主詞為複數名詞 shoppers，用原形。"
+    },
+    {
+      "id": 5,
+      "clue": "s________y",
+      "answer": "strategy",
+      "sentenceBefore": "Placing daily essentials like milk and eggs at the very back of the store is a common marketing ",
+      "sentenceAfter": ".",
+      "hint": "名詞「策略、計謀」，marketing strategy 意為「行銷策略」。"
+    },
+    {
+      "id": 6,
+      "clue": "d________y",
+      "answer": "display",
+      "sentenceBefore": "Bookstores often ",
+      "sentenceAfter": " bestselling novels on tables right inside the front door to catch readers' attention.",
+      "hint": "及物動詞「陳列、展示」，主詞為複數名詞 Bookstores，用原形動詞。"
+    },
+    {
+      "id": 7,
+      "clue": "s________y",
+      "answer": "similarly",
+      "sentenceBefore": "Department stores play relaxing background music to slow shoppers down; ",
+      "sentenceAfter": ", online shops use personalized recommendations to keep users browsing longer.",
+      "hint": "副詞「同樣地、類似地」，置於分號後修飾整個子句，連接前後兩個類似的行銷做法。"
+    }
+  ]
 }

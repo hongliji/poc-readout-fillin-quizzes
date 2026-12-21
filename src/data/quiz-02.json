@@ -1,65 +1,65 @@
 {
   "slug": "quiz-02",
-  "title": "龍騰英語高一上學期第七課字彙練習，(Set 02)",
-  "heading": "龍騰英語高一上學期第七課字彙練習，(Set 02)",
+  "title": "龍騰英語高一上學期第八課字彙練習，(Set 02)",
+  "heading": "龍騰英語高一上學期第八課字彙練習，(Set 02)",
   "subtitle": "英語字彙填充題練習",
   "footerText": "多作答、多練習，讓課文用到的英語單字加深印象。",
   "questions": [
-  {
-    "id": 8,
-    "clue": "b________e",
-    "answer": "bare",
-    "sentenceBefore": "They moved into the new apartment while the walls were still ",
-    "sentenceAfter": ", without any paintings or shelves yet.",
-    "hint": "形容詞「光禿禿的、空無一物的」，修飾尚未布置的牆面。"
-  },
-  {
-    "id": 9,
-    "clue": "i________e",
-    "answer": "invaluable",
-    "sentenceBefore": "Your detailed feedback on my research draft has been ",
-    "sentenceAfter": " in helping me fix weak arguments.",
-    "hint": "形容詞「極為寶貴的、無價的」，注意字首 in- 並非否定，而是表示高度價值。"
-  },
-  {
-    "id": 10,
-    "clue": "e________t",
-    "answer": "encouragement",
-    "sentenceBefore": "With constant ",
-    "sentenceAfter": " from her coach and classmates, she overcame her fear of speaking in public.",
-    "hint": "名詞「鼓勵」，置於介系詞 with 與形容詞 constant 之後。"
-  },
-  {
-    "id": 11,
-    "clue": "e________e",
-    "answer": "encourage",
-    "sentenceBefore": "Good teachers ",
-    "sentenceAfter": " students to ask questions rather than simply memorizing formulas.",
-    "hint": "動詞「鼓勵」，常見句型為 encourage + 受詞 + to V。"
-  },
-  {
-    "id": 12,
-    "clue": "d________e",
-    "answer": "discourage",
-    "sentenceBefore": "Harsh criticism from adults can easily ",
-    "sentenceAfter": " teenagers from trying unfamiliar activities.",
-    "hint": "動詞「使泄氣、阻止」，常見搭配為 discourage + 受詞 + from + V-ing。"
-  },
-  {
-    "id": 13,
-    "clue": "c________d",
-    "answer": "converted",
-    "sentenceBefore": "The old factory was ",
-    "sentenceAfter": " into a modern community art center and exhibition space.",
-    "hint": "過去分詞「被改建／轉換」，與 was 構成被動語態（convert A into B）。"
-  },
-  {
-    "id": 14,
-    "clue": "r________e",
-    "answer": "receive",
-    "sentenceBefore": "Did you ",
-    "sentenceAfter": " the email confirming the time and room number for tomorrow's workshop?",
-    "hint": "動詞「收到」，助動詞 Did 之後用原形動詞。"
-  }
- ]
+    {
+      "id": 1,
+      "clue": "f________r",
+      "answer": "familiar",
+      "sentenceBefore": "Walking into the neighborhood bakery felt comforting because the warm smell of freshly baked bread was so ",
+      "sentenceAfter": " to her.",
+      "hint": "形容詞「熟悉的」，常搭配介系詞 to 或 with（be familiar to/with...）。"
+    },
+    {
+      "id": 2,
+      "clue": "p________e",
+      "answer": "purchase",
+      "sentenceBefore": "Please keep your receipt in case you need to return or exchange your ",
+      "sentenceAfter": " within seven days.",
+      "hint": "名詞「購買物、採購」，受所有格 your 修飾，作 return or exchange 的受詞。"
+    },
+    {
+      "id": 3,
+      "clue": "p________t",
+      "answer": "profit",
+      "sentenceBefore": "Small local shops can ",
+      "sentenceAfter": " from using social media to announce daily specials to nearby residents.",
+      "hint": "動詞「獲益、得利」，常搭配介系詞 from（profit from...）。"
+    },
+    {
+      "id": 4,
+      "clue": "g________s",
+      "answer": "goodies",
+      "sentenceBefore": "The gift basket was packed with homemade cookies, chocolates, and other sweet ",
+      "sentenceAfter": ".",
+      "hint": "名詞「好吃的東西、糖果點心」，口語中常用複數 goodies。"
+    },
+    {
+      "id": 5,
+      "clue": "s________y",
+      "answer": "similarity",
+      "sentenceBefore": "There is a striking ",
+      "sentenceAfter": " between the layout of modern supermarkets and the design of popular shopping apps.",
+      "hint": "名詞「相似之處、類似性」，置於不定冠詞 a 與形容詞 striking 之後。"
+    },
+    {
+      "id": 6,
+      "clue": "p________e",
+      "answer": "profitable",
+      "sentenceBefore": "Selling freshly brewed coffee alongside pastries proved to be a highly ",
+      "sentenceAfter": " business model for the café.",
+      "hint": "形容詞「有利潤的、賺錢的」，修飾後方名詞片語 business model。"
+    },
+    {
+      "id": 7,
+      "clue": "e__________g",
+      "answer": "eye-catching",
+      "sentenceBefore": "The bright neon poster featured an ",
+      "sentenceAfter": " design that immediately drew shoppers toward the sale rack.",
+      "hint": "複合形容詞「引人注目的、吸睛的」，修飾名詞 design。"
+    }
+  ]
 }

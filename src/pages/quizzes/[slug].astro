@@ -1,0 +1,1066 @@
+---
+import QuizLayout, { type QuizNavLink } from '../../layouts/QuizLayout.astro';
+
+export interface QuestionItem {
+  id: number;
+  clue: string;
+  answer: string;
+  sentenceBefore: string;
+  sentenceAfter: string;
+  hint: string;
+}
+
+export interface QuizData {
+  slug: string;
+  title: string;
+  heading: string;
+  subtitle: string;
+  footerText: string;
+  topic?: string;
+  questions: QuestionItem[];
+}
+
+export async function getStaticPaths() {
+  const modules = import.meta.glob<{ default: QuizData }>('../../data/quiz-*.json', {
+    eager: true,
+  });
+
+  const allQuizzes = Object.values(modules)
+    .map((mod) => mod.default)
+    .sort((a, b) => a.slug.localeCompare(b.slug));
+
+  const extractTopicAndSet = (quiz: QuizData, fallbackIndex: number) => {
+    const setMatch = quiz.heading.match(/\((Set\s*\d+)\)\s*$/i);
+    const setLabel = setMatch
+      ? setMatch[1]
+      : `Set ${String(fallbackIndex + 1).padStart(2, '0')}`;
+    const topic =
+      quiz.topic?.trim() ||
+      quiz.heading.replace(/[，,\s\-—–]*\(Set\s*\d+\)\s*$/i, '').trim() ||
+      quiz.subtitle.trim() ||
+      'default';
+    return { topic, setLabel };
+  };
+
+  // Group quizzes by topic so students loop through all quizzes of the same topic
+  const topicGroups = new Map<string, Array<{ quiz: QuizData; setLabel: string }>>();
+  allQuizzes.forEach((quiz, idx) => {
+    const { topic, setLabel } = extractTopicAndSet(quiz, idx);
+    const group = topicGroups.get(topic) ?? [];
+    group.push({ quiz, setLabel });
+    topicGroups.set(topic, group);
+  });
+
+  const base = import.meta.env.BASE_URL.endsWith('/')
+    ? import.meta.env.BASE_URL
+    : `${import.meta.env.BASE_URL}/`;
+
+  const paths: Array<{
+    params: { slug: string };
+    props: {
+      quiz: QuizData;
+      backHref: string;
+      prevQuiz: QuizNavLink | null;
+      nextQuiz: QuizNavLink | null;
+    };
+  }> = [];
+
+  for (const group of topicGroups.values()) {
+    const len = group.length;
+    group.forEach(({ quiz }, idx) => {
+      let prevQuiz: QuizNavLink | null = null;
+      let nextQuiz: QuizNavLink | null = null;
+
+      if (len >= 3) {
+        const prevItem = group[(idx - 1 + len) % len];
+        const nextItem = group[(idx + 1) % len];
+        prevQuiz = {
+          href: `${base}quizzes/${prevItem.quiz.slug}/`,
+          label: `上一回 (${prevItem.setLabel})`,
+          title: prevItem.quiz.heading,
+        };
+        nextQuiz = {
+          href: `${base}quizzes/${nextItem.quiz.slug}/`,
+          label: `下一回 (${nextItem.setLabel})`,
+          title: nextItem.quiz.heading,
+        };
+      } else if (len === 2) {
+        if (idx === 0) {
+          const nextItem = group[1];
+          nextQuiz = {
+            href: `${base}quizzes/${nextItem.quiz.slug}/`,
+            label: `下一回 (${nextItem.setLabel})`,
+            title: nextItem.quiz.heading,
+          };
+        } else {
+          const prevItem = group[0];
+          prevQuiz = {
+            href: `${base}quizzes/${prevItem.quiz.slug}/`,
+            label: `上一回 (${prevItem.setLabel})`,
+            title: prevItem.quiz.heading,
+          };
+        }
+      }
+
+      paths.push({
+        params: { slug: quiz.slug },
+        props: {
+          quiz,
+          backHref: base,
+          prevQuiz,
+          nextQuiz,
+        },
+      });
+    });
+  }
+
+  return paths;
+}
+
+interface Props {
+  quiz: QuizData;
+  backHref: string;
+  prevQuiz: QuizNavLink | null;
+  nextQuiz: QuizNavLink | null;
+}
+
+const { quiz, backHref, prevQuiz, nextQuiz } = Astro.props;
+const totalQuestions = quiz.questions.length;
+---
+
+<QuizLayout
+  title={quiz.title}
+  heading={quiz.heading}
+  subtitle={quiz.subtitle}
+  footerText={quiz.footerText}
+  backHref={backHref}
+  backLabel="返回測驗總覽"
+  prevQuiz={prevQuiz}
+  nextQuiz={nextQuiz}
+>
+  <!-- Instructions & Control Bar -->
+  <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+    <div>
+      <h2 class="font-semibold text-slate-900 text-lg flex items-center gap-2">
+        <i class="fa-solid fa-circle-info text-indigo-500"></i> 填充題，如何作答
+      </h2>
+      <p class="text-sm text-slate-600 mt-1">
+        根據開頭、結尾的字母，在空格處填入正確的英語單字，記得調整時態。點擊每題的「Read out」可展開完整例句並同步高亮朗讀。
+      </p>
+    </div>
+    <div class="flex items-center gap-3 w-full sm:w-auto">
+      <button
+        id="btn-check-all"
+        type="button"
+        class="flex-1 sm:flex-initial px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"
+      >
+        <i class="fa-solid fa-check"></i> 開始評分
+      </button>
+      <button
+        id="btn-reset"
+        type="button"
+        class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-xl transition flex items-center justify-center gap-2 cursor-pointer"
+      >
+        <i class="fa-solid fa-rotate-right"></i> 清除重來
+      </button>
+    </div>
+  </div>
+
+  <!-- Questions List -->
+  <div class="space-y-6" id="questions-container">
+    <!-- Questions will be injected dynamically -->
+  </div>
+
+  <!-- Score Summary Banner -->
+  <div id="summary-card" class="hidden mt-8 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-2xl p-6 text-white shadow-lg">
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <div class="w-16 h-16 rounded-2xl bg-white/20 flex items-center justify-center text-3xl font-bold">
+          <i class="fa-solid fa-star text-amber-300"></i>
+        </div>
+        <div>
+          <h3 class="text-xl font-bold" id="summary-title">Great Job!</h3>
+          <p class="text-indigo-100 text-sm mt-1" id="summary-text">
+            You got {totalQuestions} out of {totalQuestions} questions correct.
+          </p>
+        </div>
+      </div>
+      <button
+        id="btn-restart-summary"
+        type="button"
+        class="px-6 py-3 bg-white text-indigo-700 hover:bg-indigo-50 font-semibold rounded-xl shadow transition cursor-pointer"
+      >
+        再試一次
+      </button>
+    </div>
+  </div>
+</QuizLayout>
+
+<script define:vars={{ questionsData: quiz.questions }}>
+  let state = {
+    answers: {},
+    submitted: false,
+  };
+
+  const container = document.getElementById('questions-container');
+  const scoreDisplay = document.getElementById('score-display');
+  const btnCheckAll = document.getElementById('btn-check-all');
+  const btnReset = document.getElementById('btn-reset');
+  const summaryCard = document.getElementById('summary-card');
+  const summaryTitle = document.getElementById('summary-title');
+  const summaryText = document.getElementById('summary-text');
+  const btnRestartSummary = document.getElementById('btn-restart-summary');
+
+  // --- Read Out (Web Speech API) State ---
+  const VOICE_STORAGE_KEY = 'fillin-readout-voice';
+  const RATE_STORAGE_KEY = 'fillin-readout-rate';
+  const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
+
+  let voices = [];
+  let selectedVoiceURI = '';
+  let selectedRate = 1.0;
+
+  try {
+    selectedVoiceURI = localStorage.getItem(VOICE_STORAGE_KEY) || '';
+    const savedRate = parseFloat(localStorage.getItem(RATE_STORAGE_KEY) || '');
+    if (!Number.isNaN(savedRate) && savedRate >= 0.5 && savedRate <= 2.0) {
+      selectedRate = savedRate;
+    }
+  } catch {
+    // Ignore storage access errors in restricted browsing modes
+  }
+
+  const wordEntriesByQuestion = new Map(); // questionId -> [{ word, start, end, element }]
+  let activeQuestionId = null;
+  let currentUtterance = null;
+  let isPaused = false;
+  let playbackToken = 0;
+  let fallbackTimer = null;
+  let fallbackWordIndex = 0;
+  let receivedNativeBoundary = false;
+
+  function renderQuestions() {
+    container.innerHTML = questionsData
+      .map(
+        (q, index) => `
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 transition hover:shadow-md" id="card-${q.id}">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 text-xs font-bold">
+                ${index + 1}
+              </span>
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  id="readout-btn-${q.id}"
+                  onclick="handleReadOutClick(${q.id})"
+                  class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 hover:text-indigo-700 border border-indigo-200/70 transition flex items-center gap-1.5 cursor-pointer"
+                >
+                  <i class="fa-solid fa-volume-high"></i>
+                  <span>Read out</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="toggleHint(${q.id})"
+                  class="text-xs text-slate-500 hover:text-indigo-600 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 transition flex items-center gap-1 cursor-pointer"
+                >
+                  <i class="fa-regular fa-lightbulb"></i>
+                  <span id="hint-btn-text-${q.id}">提示</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="text-slate-700 leading-relaxed font-medium text-base sm:text-lg">
+              ${q.sentenceBefore}
+              <span class="inline-block relative">
+                <input
+                  type="text"
+                  id="input-${q.id}"
+                  placeholder="${q.clue}"
+                  oninput="handleInput(${q.id}, this.value)"
+                  onkeydown="handleKeyDown(event, ${q.id})"
+                  class="w-36 sm:w-44 px-3 py-1 bg-slate-100 border-2 border-slate-300 rounded-lg text-center font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:bg-white transition text-sm sm:text-base"
+                  autocomplete="off"
+                />
+              </span>
+              ${q.sentenceAfter}
+            </div>
+
+            <div id="hint-${q.id}" class="hidden mt-3 p-3 bg-amber-50 text-amber-800 text-xs sm:text-sm rounded-xl border border-amber-200/60 flex items-start gap-2">
+              <i class="fa-solid fa-circle-info text-amber-500 mt-0.5"></i>
+              <div>${q.hint}</div>
+            </div>
+
+            <div id="feedback-${q.id}" class="mt-3 text-xs sm:text-sm font-medium flex items-center gap-2 hidden"></div>
+
+            <!-- Expandable Read Out Panel -->
+            <div id="readout-drawer-${q.id}" class="readout-drawer" aria-hidden="true">
+              <div class="readout-drawer-inner">
+                <div class="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50/60 via-white to-violet-50/40 p-4 sm:p-5 space-y-4">
+                  <!-- Status & Playback Controls -->
+                  <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-indigo-100/80">
+                    <div class="flex items-center gap-2">
+                      <span
+                        id="readout-status-badge-${q.id}"
+                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 transition-colors"
+                      >
+                        <span id="readout-status-dot-${q.id}" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                        <span id="readout-status-text-${q.id}">Ready</span>
+                      </span>
+                      <span class="text-xs text-slate-500 hidden sm:inline">完整例句朗讀</span>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onclick="startQuestionReadout(${q.id})"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 shadow-sm transition cursor-pointer"
+                      >
+                        <i class="fa-solid fa-play text-[10px]"></i>
+                        <span>Replay</span>
+                      </button>
+                      <button
+                        type="button"
+                        id="readout-pause-${q.id}"
+                        onclick="togglePauseReadout(${q.id})"
+                        disabled
+                        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+                      >
+                        <i id="readout-pause-icon-${q.id}" class="fa-solid fa-pause text-[10px]"></i>
+                        <span id="readout-pause-label-${q.id}">Pause</span>
+                      </button>
+                      <button
+                        type="button"
+                        id="readout-stop-${q.id}"
+                        onclick="stopQuestionReadout(${q.id})"
+                        disabled
+                        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+                      >
+                        <i class="fa-solid fa-stop text-[10px]"></i>
+                        <span>Stop</span>
+                      </button>
+                      <button
+                        type="button"
+                        onclick="closeReadoutDrawer(${q.id})"
+                        title="收合朗讀區塊"
+                        aria-label="Close read out panel"
+                        class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 transition cursor-pointer"
+                      >
+                        <i class="fa-solid fa-xmark text-xs"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Inline Warning / Error Notice -->
+                  <div
+                    id="readout-error-${q.id}"
+                    class="hidden rounded-xl px-3 py-2 text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200 flex items-center gap-2"
+                    role="alert"
+                  >
+                    <i class="fa-solid fa-triangle-exclamation text-amber-500"></i>
+                    <span id="readout-error-text-${q.id}"></span>
+                  </div>
+
+                  <!-- Animated Highlighted Full Sentence -->
+                  <div
+                    id="readout-sentence-${q.id}"
+                    class="rounded-xl bg-white/90 border border-indigo-100/80 px-4 py-3.5 text-base sm:text-lg leading-relaxed text-slate-700 font-medium flex flex-wrap items-center shadow-sm"
+                    aria-live="polite"
+                  ></div>
+
+                  <!-- Voice & Speed Controls -->
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-indigo-100/80">
+                    <div class="space-y-1.5">
+                      <label for="readout-voice-${q.id}" class="flex items-center gap-1.5 text-xs font-semibold text-slate-600">
+                        <i class="fa-solid fa-microphone-lines text-indigo-500"></i>
+                        <span>English Voice</span>
+                      </label>
+                      <select
+                        id="readout-voice-${q.id}"
+                        onchange="handleVoiceChange(this.value, ${q.id})"
+                        class="readout-voice-select w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-medium text-slate-800 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition cursor-pointer"
+                      >
+                        <option value="">Loading voices...</option>
+                      </select>
+                    </div>
+
+                    <div class="space-y-1.5">
+                      <div class="flex items-center justify-between">
+                        <label for="readout-speed-${q.id}" class="flex items-center gap-1.5 text-xs font-semibold text-slate-600">
+                          <i class="fa-solid fa-gauge-high text-indigo-500"></i>
+                          <span>Reading Speed</span>
+                        </label>
+                        <span
+                          id="readout-speed-val-${q.id}"
+                          class="readout-speed-value px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-xs font-bold tabular-nums"
+                        >${selectedRate.toFixed(1)}x</span>
+                      </div>
+                      <input
+                        id="readout-speed-${q.id}"
+                        type="range"
+                        min="0.5"
+                        max="2.0"
+                        step="0.1"
+                        value="${selectedRate.toFixed(1)}"
+                        oninput="handleSpeedInput(this.value)"
+                        onchange="handleSpeedChange(this.value, ${q.id})"
+                        class="readout-speed-slider w-full speed-slider"
+                      />
+                      <div class="flex justify-between text-[11px] text-slate-400 font-medium">
+                        <span>0.5x Slow</span>
+                        <span>1.0x Normal</span>
+                        <span>1.5x Fast</span>
+                        <span>2.0x</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      )
+      .join('');
+
+    wordEntriesByQuestion.clear();
+    questionsData.forEach((q) => {
+      renderReadoutSentence(q);
+    });
+    populateVoices();
+    syncSpeedControls(selectedRate);
+    updateScore();
+  }
+
+  function getFullSentence(q) {
+    return `${q.sentenceBefore}${q.answer}${q.sentenceAfter}`;
+  }
+
+  function renderReadoutSentence(q) {
+    const display = document.getElementById(`readout-sentence-${q.id}`);
+    if (!display) return;
+
+    const fullText = getFullSentence(q);
+    const answerStart = q.sentenceBefore.length;
+    const answerEnd = answerStart + q.answer.length;
+
+    display.innerHTML = '';
+    const entries = [];
+    const regex = /\S+/g;
+    let match;
+
+    while ((match = regex.exec(fullText)) !== null) {
+      const word = match[0];
+      const start = match.index;
+      const end = start + word.length;
+
+      const span = document.createElement('span');
+      span.textContent = word;
+      span.className = 'word-span';
+      if (start < answerEnd && end > answerStart) {
+        span.classList.add('word-answer');
+      }
+      span.dataset.start = String(start);
+      span.dataset.end = String(end);
+
+      display.appendChild(span);
+      entries.push({ word, start, end, element: span });
+    }
+
+    wordEntriesByQuestion.set(q.id, entries);
+  }
+
+  function clearFallbackTimer() {
+    if (fallbackTimer !== null) {
+      clearTimeout(fallbackTimer);
+      fallbackTimer = null;
+    }
+  }
+
+  function showReadoutError(id, msg) {
+    const box = document.getElementById(`readout-error-${id}`);
+    const text = document.getElementById(`readout-error-text-${id}`);
+    if (box && text) {
+      text.textContent = msg;
+      box.classList.remove('hidden');
+    }
+  }
+
+  function hideReadoutError(id) {
+    const box = document.getElementById(`readout-error-${id}`);
+    if (box) box.classList.add('hidden');
+  }
+
+  function setReadoutStatus(id, status, label) {
+    const badge = document.getElementById(`readout-status-badge-${id}`);
+    const dot = document.getElementById(`readout-status-dot-${id}`);
+    const text = document.getElementById(`readout-status-text-${id}`);
+    if (!badge || !dot || !text) return;
+
+    text.textContent = label;
+    badge.className =
+      'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold transition-colors';
+    dot.className = 'w-2 h-2 rounded-full';
+
+    if (status === 'speaking') {
+      badge.classList.add('bg-indigo-100', 'text-indigo-700');
+      dot.classList.add('bg-indigo-600', 'animate-pulse');
+    } else if (status === 'paused') {
+      badge.classList.add('bg-amber-100', 'text-amber-700');
+      dot.classList.add('bg-amber-500');
+    } else if (status === 'finished') {
+      badge.classList.add('bg-emerald-100', 'text-emerald-700');
+      dot.classList.add('bg-emerald-500');
+    } else {
+      badge.classList.add('bg-slate-100', 'text-slate-600');
+      dot.classList.add('bg-slate-400');
+    }
+  }
+
+  function setReadoutButtons(id, isPlaying, pausedState = false) {
+    const pauseBtn = document.getElementById(`readout-pause-${id}`);
+    const pauseLabel = document.getElementById(`readout-pause-label-${id}`);
+    const pauseIcon = document.getElementById(`readout-pause-icon-${id}`);
+    const stopBtn = document.getElementById(`readout-stop-${id}`);
+    const topBtn = document.getElementById(`readout-btn-${id}`);
+
+    if (pauseBtn) pauseBtn.disabled = !isPlaying;
+    if (stopBtn) stopBtn.disabled = !isPlaying;
+
+    if (pauseLabel && pauseIcon) {
+      if (isPlaying && pausedState) {
+        pauseLabel.textContent = 'Resume';
+        pauseIcon.className = 'fa-solid fa-play text-[10px]';
+      } else {
+        pauseLabel.textContent = 'Pause';
+        pauseIcon.className = 'fa-solid fa-pause text-[10px]';
+      }
+    }
+
+    if (topBtn) {
+      if (isPlaying) {
+        topBtn.classList.remove(
+          'bg-indigo-50',
+          'text-indigo-600',
+          'hover:bg-indigo-100',
+          'hover:text-indigo-700',
+          'border-indigo-200/70'
+        );
+        topBtn.classList.add(
+          'bg-indigo-600',
+          'text-white',
+          'hover:bg-indigo-700',
+          'hover:text-white',
+          'border-indigo-600'
+        );
+      } else {
+        topBtn.classList.remove(
+          'bg-indigo-600',
+          'text-white',
+          'hover:bg-indigo-700',
+          'hover:text-white',
+          'border-indigo-600'
+        );
+        topBtn.classList.add(
+          'bg-indigo-50',
+          'text-indigo-600',
+          'hover:bg-indigo-100',
+          'hover:text-indigo-700',
+          'border-indigo-200/70'
+        );
+      }
+    }
+  }
+
+  function resetQuestionHighlights(id) {
+    const entries = wordEntriesByQuestion.get(id) || [];
+    entries.forEach((entry) => {
+      entry.element.classList.remove('word-active', 'word-spoken');
+    });
+  }
+
+  function highlightWordByIndex(id, activeIndex) {
+    const entries = wordEntriesByQuestion.get(id) || [];
+    if (activeIndex < 0 || activeIndex >= entries.length) return;
+
+    entries.forEach((entry, idx) => {
+      if (idx < activeIndex) {
+        entry.element.classList.remove('word-active');
+        entry.element.classList.add('word-spoken');
+      } else if (idx === activeIndex) {
+        entry.element.classList.remove('word-spoken');
+        entry.element.classList.add('word-active');
+      } else {
+        entry.element.classList.remove('word-active', 'word-spoken');
+      }
+    });
+  }
+
+  function highlightWordByCharIndex(id, charIndex) {
+    const entries = wordEntriesByQuestion.get(id) || [];
+    let activeIndex = -1;
+
+    for (let i = 0; i < entries.length; i++) {
+      const entry = entries[i];
+      if (charIndex >= entry.start && charIndex < entry.end) {
+        activeIndex = i;
+        break;
+      }
+      if (
+        charIndex >= entry.start &&
+        (i === entries.length - 1 || charIndex < entries[i + 1].start)
+      ) {
+        activeIndex = i;
+        break;
+      }
+    }
+
+    if (activeIndex !== -1) {
+      highlightWordByIndex(id, activeIndex);
+    }
+  }
+
+  function estimateWordDurationMs(word, rate) {
+    const cleanLen = word.replace(/[^a-zA-Z0-9]/g, '').length || 1;
+    let baseMs = 150 + cleanLen * 48;
+    if (/[,;:]$/.test(word)) baseMs += 180;
+    if (/[.!?]$/.test(word)) baseMs += 260;
+    return Math.max(110, Math.round(baseMs / (rate || 1.0)));
+  }
+
+  function scheduleFallbackStep(id, token, rate) {
+    clearFallbackTimer();
+    const entries = wordEntriesByQuestion.get(id) || [];
+    if (
+      token !== playbackToken ||
+      receivedNativeBoundary ||
+      isPaused ||
+      fallbackWordIndex >= entries.length
+    ) {
+      return;
+    }
+
+    highlightWordByIndex(id, fallbackWordIndex);
+    const delay = estimateWordDurationMs(entries[fallbackWordIndex].word, rate);
+    fallbackWordIndex++;
+
+    if (fallbackWordIndex < entries.length) {
+      fallbackTimer = setTimeout(() => {
+        scheduleFallbackStep(id, token, rate);
+      }, delay);
+    }
+  }
+
+  function populateVoices() {
+    const selects = document.querySelectorAll('.readout-voice-select');
+    if (!synth) {
+      selects.forEach((select) => {
+        select.innerHTML = '<option value="">Web Speech API not supported</option>';
+        select.disabled = true;
+      });
+      return;
+    }
+
+    const allVoices = synth.getVoices();
+    if (!allVoices.length) {
+      selects.forEach((select) => {
+        select.innerHTML = '<option value="">Default English voice</option>';
+      });
+      return;
+    }
+
+    const englishVoices = allVoices.filter(
+      (v) => v.lang && v.lang.toLowerCase().startsWith('en')
+    );
+    voices = englishVoices.length > 0 ? [...englishVoices] : [...allVoices];
+
+    voices.sort((a, b) => {
+      const aScore = (a.name.includes('Google') ? 2 : 0) + (a.lang === 'en-US' ? 1 : 0);
+      const bScore = (b.name.includes('Google') ? 2 : 0) + (b.lang === 'en-US' ? 1 : 0);
+      if (bScore !== aScore) return bScore - aScore;
+      return a.name.localeCompare(b.name);
+    });
+
+    if (!selectedVoiceURI || !voices.some((v) => v.voiceURI === selectedVoiceURI)) {
+      selectedVoiceURI = voices[0]?.voiceURI || '';
+    }
+
+    selects.forEach((select) => {
+      select.innerHTML = '';
+      voices.forEach((voice) => {
+        const option = document.createElement('option');
+        option.value = voice.voiceURI;
+        option.textContent = `${voice.name} (${voice.lang})${voice.default ? ' — Default' : ''}`;
+        select.appendChild(option);
+      });
+      if (selectedVoiceURI) {
+        select.value = selectedVoiceURI;
+      }
+      select.disabled = false;
+    });
+  }
+
+  function syncVoiceControls(voiceURI) {
+    document.querySelectorAll('.readout-voice-select').forEach((select) => {
+      if (select.value !== voiceURI) {
+        select.value = voiceURI;
+      }
+    });
+  }
+
+  function syncSpeedControls(rate) {
+    const formatted = rate.toFixed(1);
+    document.querySelectorAll('.readout-speed-slider').forEach((slider) => {
+      slider.value = formatted;
+    });
+    document.querySelectorAll('.readout-speed-value').forEach((badge) => {
+      badge.textContent = `${formatted}x`;
+    });
+  }
+
+  function stopAnyActiveReadout() {
+    playbackToken++;
+    clearFallbackTimer();
+    if (synth) {
+      synth.cancel();
+    }
+    if (activeQuestionId !== null) {
+      resetQuestionHighlights(activeQuestionId);
+      setReadoutStatus(activeQuestionId, 'ready', 'Ready');
+      setReadoutButtons(activeQuestionId, false, false);
+    }
+    activeQuestionId = null;
+    currentUtterance = null;
+    isPaused = false;
+    receivedNativeBoundary = false;
+  }
+
+  window.handleReadOutClick = function (id) {
+    const drawer = document.getElementById(`readout-drawer-${id}`);
+    if (drawer && !drawer.classList.contains('is-open')) {
+      drawer.classList.add('is-open');
+      drawer.setAttribute('aria-hidden', 'false');
+    }
+    window.startQuestionReadout(id);
+  };
+
+  window.startQuestionReadout = function (id) {
+    const q = questionsData.find((item) => item.id === id);
+    if (!q) return;
+
+    const drawer = document.getElementById(`readout-drawer-${id}`);
+    if (drawer && !drawer.classList.contains('is-open')) {
+      drawer.classList.add('is-open');
+      drawer.setAttribute('aria-hidden', 'false');
+    }
+
+    hideReadoutError(id);
+
+    if (!synth) {
+      showReadoutError(
+        id,
+        'Sorry, your browser does not support the Web Speech API. Please try Chrome, Edge, or Safari.'
+      );
+      return;
+    }
+
+    if (!voices.length) {
+      populateVoices();
+    }
+
+    stopAnyActiveReadout();
+
+    const myToken = playbackToken;
+    const fullText = getFullSentence(q);
+    if (!wordEntriesByQuestion.has(id)) {
+      renderReadoutSentence(q);
+    }
+    resetQuestionHighlights(id);
+
+    activeQuestionId = id;
+    isPaused = false;
+    receivedNativeBoundary = false;
+    fallbackWordIndex = 0;
+
+    try {
+      const utterance = new SpeechSynthesisUtterance(fullText);
+      currentUtterance = utterance;
+
+      const chosenVoice = voices.find((v) => v.voiceURI === selectedVoiceURI) || voices[0];
+      if (chosenVoice) {
+        utterance.voice = chosenVoice;
+        utterance.lang = chosenVoice.lang;
+      } else {
+        utterance.lang = 'en-US';
+      }
+
+      const rate = selectedRate || 1.0;
+      utterance.rate = rate;
+
+      utterance.onstart = () => {
+        if (myToken !== playbackToken) return;
+        setReadoutStatus(id, 'speaking', 'Reading...');
+        setReadoutButtons(id, true, false);
+        highlightWordByIndex(id, 0);
+        // Kick off fallback highlighter if voice does not emit onboundary events
+        fallbackWordIndex = 1;
+        const entries = wordEntriesByQuestion.get(id) || [];
+        if (entries.length > 1) {
+          const firstDelay = estimateWordDurationMs(entries[0].word, rate);
+          fallbackTimer = setTimeout(() => {
+            scheduleFallbackStep(id, myToken, rate);
+          }, Math.max(260, firstDelay));
+        }
+      };
+
+      utterance.onboundary = (event) => {
+        if (myToken !== playbackToken) return;
+        if (event.name === 'word' || (event.name !== 'sentence' && typeof event.charIndex === 'number')) {
+          receivedNativeBoundary = true;
+          clearFallbackTimer();
+          highlightWordByCharIndex(id, event.charIndex);
+        }
+      };
+
+      utterance.onend = () => {
+        if (myToken !== playbackToken) return;
+        clearFallbackTimer();
+        resetQuestionHighlights(id);
+        setReadoutStatus(id, 'finished', 'Finished');
+        setReadoutButtons(id, false, false);
+        activeQuestionId = null;
+        currentUtterance = null;
+        isPaused = false;
+      };
+
+      utterance.onerror = (event) => {
+        if (myToken !== playbackToken) return;
+        if (event.error === 'canceled' || event.error === 'interrupted') {
+          return;
+        }
+        clearFallbackTimer();
+        resetQuestionHighlights(id);
+        setReadoutStatus(id, 'ready', 'Ready');
+        setReadoutButtons(id, false, false);
+        activeQuestionId = null;
+        currentUtterance = null;
+        isPaused = false;
+        showReadoutError(
+          id,
+          `Speech error (${event.error}). Please try selecting a different voice.`
+        );
+      };
+
+      setReadoutStatus(id, 'speaking', 'Reading...');
+      setReadoutButtons(id, true, false);
+      synth.speak(utterance);
+    } catch {
+      clearFallbackTimer();
+      setReadoutStatus(id, 'ready', 'Ready');
+      setReadoutButtons(id, false, false);
+      activeQuestionId = null;
+      currentUtterance = null;
+      showReadoutError(id, 'Could not start speech synthesis. Please try again.');
+    }
+  };
+
+  window.togglePauseReadout = function (id) {
+    if (!synth || activeQuestionId !== id || !currentUtterance) return;
+
+    if (isPaused) {
+      synth.resume();
+      isPaused = false;
+      setReadoutStatus(id, 'speaking', 'Reading...');
+      setReadoutButtons(id, true, false);
+      if (!receivedNativeBoundary) {
+        scheduleFallbackStep(id, playbackToken, selectedRate);
+      }
+    } else {
+      synth.pause();
+      isPaused = true;
+      clearFallbackTimer();
+      setReadoutStatus(id, 'paused', 'Paused');
+      setReadoutButtons(id, true, true);
+    }
+  };
+
+  window.stopQuestionReadout = function (id) {
+    if (activeQuestionId === id) {
+      stopAnyActiveReadout();
+    } else {
+      resetQuestionHighlights(id);
+      setReadoutStatus(id, 'ready', 'Ready');
+      setReadoutButtons(id, false, false);
+    }
+  };
+
+  window.closeReadoutDrawer = function (id) {
+    if (activeQuestionId === id) {
+      stopAnyActiveReadout();
+    }
+    const drawer = document.getElementById(`readout-drawer-${id}`);
+    if (drawer) {
+      drawer.classList.remove('is-open');
+      drawer.setAttribute('aria-hidden', 'true');
+    }
+  };
+
+  window.handleVoiceChange = function (voiceURI, id) {
+    selectedVoiceURI = voiceURI;
+    syncVoiceControls(voiceURI);
+    try {
+      localStorage.setItem(VOICE_STORAGE_KEY, voiceURI);
+    } catch {
+      // Ignore storage errors
+    }
+    if (activeQuestionId === id && !isPaused) {
+      window.startQuestionReadout(id);
+    }
+  };
+
+  window.handleSpeedInput = function (value) {
+    const parsed = parseFloat(value);
+    if (Number.isNaN(parsed)) return;
+    selectedRate = Math.min(2.0, Math.max(0.5, parsed));
+    syncSpeedControls(selectedRate);
+    try {
+      localStorage.setItem(RATE_STORAGE_KEY, selectedRate.toFixed(1));
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  window.handleSpeedChange = function (value, id) {
+    window.handleSpeedInput(value);
+    if (activeQuestionId === id && !isPaused) {
+      window.startQuestionReadout(id);
+    }
+  };
+
+  // --- Quiz Interaction Logic ---
+  window.handleInput = function (id, val) {
+    state.answers[id] = val;
+    const input = document.getElementById(`input-${id}`);
+    const feedback = document.getElementById(`feedback-${id}`);
+
+    input.classList.remove('correct-input', 'incorrect-input');
+    feedback.classList.add('hidden');
+    updateScore();
+  };
+
+  window.handleKeyDown = function (e, id) {
+    if (e.key === 'Enter') {
+      checkSingleQuestion(id);
+    }
+  };
+
+  window.toggleHint = function (id) {
+    const hintBox = document.getElementById(`hint-${id}`);
+    const hintBtnText = document.getElementById(`hint-btn-text-${id}`);
+    if (hintBox.classList.contains('hidden')) {
+      hintBox.classList.remove('hidden');
+      hintBtnText.innerText = '隱藏提示';
+    } else {
+      hintBox.classList.add('hidden');
+      hintBtnText.innerText = '提示';
+    }
+  };
+
+  function checkSingleQuestion(id) {
+    const q = questionsData.find((item) => item.id === id);
+    const userVal = (state.answers[id] || '').trim().toLowerCase();
+    const input = document.getElementById(`input-${id}`);
+    const feedback = document.getElementById(`feedback-${id}`);
+
+    if (!userVal) return;
+
+    if (userVal === q.answer.toLowerCase()) {
+      input.classList.remove('incorrect-input');
+      input.classList.add('correct-input');
+      feedback.className = 'mt-3 text-xs sm:text-sm font-medium text-emerald-600 flex items-center gap-1.5';
+      feedback.innerHTML = `<i class="fa-solid fa-circle-check"></i> Correct!`;
+    } else {
+      input.classList.remove('correct-input');
+      input.classList.add('incorrect-input');
+      feedback.className = 'mt-3 text-xs sm:text-sm font-medium text-rose-600 flex items-center gap-1.5';
+      feedback.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> Incorrect. Correct word: <span class="font-bold underline">${q.answer}</span>`;
+    }
+    feedback.classList.remove('hidden');
+    updateScore();
+  }
+
+  function updateScore() {
+    let correctCount = 0;
+    questionsData.forEach((q) => {
+      const userVal = (state.answers[q.id] || '').trim().toLowerCase();
+      if (userVal === q.answer.toLowerCase()) {
+        correctCount++;
+      }
+    });
+    if (scoreDisplay) {
+      scoreDisplay.innerText = `${correctCount} / ${questionsData.length}`;
+    }
+    return correctCount;
+  }
+
+  function checkAll() {
+    questionsData.forEach((q) => {
+      checkSingleQuestion(q.id);
+    });
+
+    const score = updateScore();
+    summaryCard.classList.remove('hidden');
+    if (score === questionsData.length) {
+      summaryTitle.innerText = '滿分喔! 🎉';
+      summaryText.innerText = `太厲害了! 總共${questionsData.length}題，你全對了!`;
+    } else if (score >= Math.ceil(questionsData.length / 2)) {
+      summaryTitle.innerText = '很不錯! 👍';
+      summaryText.innerText = `你答對了${score}題，總共有${questionsData.length}題。檢查一下答錯的地方，再試一次!`;
+    } else {
+      summaryTitle.innerText = '繼續努力! 💪';
+      summaryText.innerText = `你答對了${score}題，總共有${questionsData.length}題。點開"提示"，裡面有各單字的說明。 然後再試一次!`;
+    }
+
+    summaryCard.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function resetQuiz() {
+    stopAnyActiveReadout();
+    state.answers = {};
+    state.submitted = false;
+    questionsData.forEach((q) => {
+      const input = document.getElementById(`input-${q.id}`);
+      const feedback = document.getElementById(`feedback-${q.id}`);
+      const hintBox = document.getElementById(`hint-${q.id}`);
+      const hintBtnText = document.getElementById(`hint-btn-text-${q.id}`);
+      const drawer = document.getElementById(`readout-drawer-${q.id}`);
+
+      if (input) {
+        input.value = '';
+        input.classList.remove('correct-input', 'incorrect-input');
+      }
+      if (feedback) feedback.classList.add('hidden');
+      if (hintBox) hintBox.classList.add('hidden');
+      if (hintBtnText) hintBtnText.innerText = '提示';
+      if (drawer) {
+        drawer.classList.remove('is-open');
+        drawer.setAttribute('aria-hidden', 'true');
+      }
+    });
+
+    summaryCard.classList.add('hidden');
+    updateScore();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  btnCheckAll.addEventListener('click', checkAll);
+  btnReset.addEventListener('click', resetQuiz);
+  btnRestartSummary.addEventListener('click', resetQuiz);
+
+  if (synth && typeof synth.onvoiceschanged !== 'undefined') {
+    synth.onvoiceschanged = populateVoices;
+  }
+
+  window.addEventListener('pagehide', stopAnyActiveReadout);
+  window.addEventListener('beforeunload', stopAnyActiveReadout);
+
+  renderQuestions();
+</script>

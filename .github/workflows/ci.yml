@@ -1,0 +1,91 @@
+name: Build and Verify Quizzes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Configure GitHub Pages
+        id: pages
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/configure-pages@v5
+
+      - name: Build Astro site
+        env:
+          ASTRO_SITE_URL: ${{ steps.pages.outputs.origin }}
+          ASTRO_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: npm run build
+
+      - name: Verify existing quiz data files and generated HTML output
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+
+          test -s "dist/index.html"
+
+          data_files=(src/data/quiz-*.json)
+          if [ "${#data_files[@]}" -eq 0 ]; then
+            echo "No quiz data files found in src/data/" >&2
+            exit 1
+          fi
+
+          for data_file in "${data_files[@]}"; do
+            slug=$(basename "$data_file" .json)
+            html_file="dist/quizzes/${slug}/index.html"
+
+            if [ ! -s "$html_file" ]; then
+              echo "Missing or empty generated HTML file: $html_file" >&2
+              exit 1
+            fi
+          done
+
+          echo "Verified hub page and ${#data_files[@]} quiz data/HTML pairs."
+
+      - name: Upload dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: astro-dist
+          path: dist/
+          if-no-files-found: error
+
+      - name: Upload GitHub Pages artifact
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: 'dist'
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build-and-verify
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReadAloud Studio — Interactive Sentence Reader</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Smooth custom animations for word highlighting */
+        .word-span {
+            display: inline-block;
+            padding: 0.15rem 0.4rem;
+            margin: 0.1rem 0.05rem;
+            border-radius: 0.5rem;
+            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        background-color 0.18s ease,
+                        color 0.18s ease,
+                        box-shadow 0.18s ease;
+            cursor: default;
+        }
+
+        .word-active {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: #ffffff;
+            transform: scale(1.1);
+            box-shadow: 0 6px 16px -4px rgba(79, 70, 229, 0.5);
+            font-weight: 600;
+            animation: subtlePulse 0.9s infinite alternate ease-in-out;
+        }
+
+        .word-spoken {
+            background-color: #e0e7ff;
+            color: #3730a3;
+        }
+
+        @keyframes subtlePulse {
+            0% {
+                box-shadow: 0 4px 12px -2px rgba(79, 70, 229, 0.45);
+            }
+            100% {
+                box-shadow: 0 8px 20px -2px rgba(124, 58, 237, 0.65);
+            }
+        }
+
+        /* Custom styled range slider */
+        input[type="range"].speed-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #e2e8f0;
+            height: 6px;
+            border-radius: 9999px;
+            outline: none;
+        }
+        input[type="range"].speed-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #4f46e5;
+            cursor: pointer;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"].speed-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 via-indigo-50/40 to-slate-100 min-h-screen text-slate-800 antialiased flex flex-col items-center justify-center p-4 sm:p-6 lg:p-8">
+
+    <!-- Main Application Card -->
+    <main class="w-full max-w-4xl bg-white/90 backdrop-blur-md rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 p-6 sm:p-8 lg:p-10 space-y-8">
+        
+        <!-- Header -->
+        <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-6">
+            <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-lg shadow-indigo-200">
+                    <!-- Soundwave Icon SVG -->
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">ReadAloud Studio</h1>
+                    <p class="text-sm text-slate-500">Interactive English sentence reader with live word highlighting</p>
+                </div>
+            </div>
+            <!-- Status Badge -->
+            <div id="statusBadge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 self-start sm:self-center transition-colors">
+                <span id="statusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                <span id="statusText">Ready</span>
+            </div>
+        </header>
+
+        <!-- Error / Warning Message Banner (Replaces alert()) -->
+        <div id="messageBanner" class="hidden rounded-2xl px-4 py-3 text-sm font-medium flex items-center gap-3 bg-amber-50 text-amber-800 border border-amber-200" role="alert">
+            <svg class="w-5 h-5 flex-shrink-0 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <span id="messageText"></span>
+        </div>
+
+        <!-- Section 1: Input Area & Action Buttons Side-by-Side -->
+        <section class="space-y-3">
+            <label for="sentenceInput" class="block text-sm font-semibold text-slate-700">
+                Enter your English sentence
+            </label>
+            <div class="flex flex-col md:flex-row gap-4 items-stretch">
+                <!-- Text Input Area -->
+                <div class="flex-1 relative">
+                    <textarea
+                        id="sentenceInput"
+                        rows="3"
+                        placeholder="Type or paste a complete English sentence here..."
+                        class="w-full h-full min-h-[104px] rounded-2xl border border-slate-200 bg-slate-50/70 p-4 text-base text-slate-800 placeholder-slate-400 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition resize-none shadow-inner"
+                    >Learning to speak English clearly becomes much easier when you can listen and follow each word as it lights up in real time.</textarea>
+                    <button
+                        id="clearBtn"
+                        type="button"
+                        title="Clear text"
+                        class="absolute top-3 right-3 p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200/70 transition"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Primary Action Buttons beside input -->
+                <div class="flex flex-row md:flex-col gap-3 md:w-44 flex-shrink-0 justify-center">
+                    <button
+                        id="readBtn"
+                        type="button"
+                        class="flex-1 md:flex-none flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl font-semibold text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 active:scale-[0.98] shadow-lg shadow-indigo-200 hover:shadow-indigo-300 transition cursor-pointer"
+                    >
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M8 5v14l11-7z"/>
+                        </svg>
+                        <span>Read Out Loud</span>
+                    </button>
+
+                    <div class="flex gap-2">
+                        <button
+                            id="pauseBtn"
+                            type="button"
+                            disabled
+                            class="flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl font-medium text-sm bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 disabled:opacity-40 disabled:cursor-not-allowed transition"
+                        >
+                            <svg id="pauseIcon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                            </svg>
+                            <span id="pauseLabel">Pause</span>
+                        </button>
+                        <button
+                            id="stopBtn"
+                            type="button"
+                            disabled
+                            class="flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl font-medium text-sm bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 disabled:opacity-40 disabled:cursor-not-allowed transition"
+                        >
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M6 6h12v12H6z"/>
+                            </svg>
+                            <span>Stop</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Animated Reading Display Area -->
+        <section class="space-y-2.5">
+            <div class="flex items-center justify-between">
+                <span class="text-sm font-semibold text-slate-700">Live Highlighted Reading View</span>
+                <span id="wordCount" class="text-xs font-medium text-slate-400">0 words</span>
+            </div>
+            <div
+                id="readingDisplay"
+                class="min-h-[140px] w-full rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50/40 via-white to-violet-50/30 p-6 sm:p-8 text-xl sm:text-2xl lg:text-[26px] leading-relaxed sm:leading-loose text-slate-700 font-medium shadow-sm flex flex-wrap items-center content-center"
+                aria-live="polite"
+            >
+                <!-- Words are dynamically rendered here -->
+            </div>
+        </section>
+
+        <!-- Section 3: Voice & Speed Controls -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-slate-100">
+            <!-- Voice Selection -->
+            <div class="space-y-2.5">
+                <label for="voiceSelect" class="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                    <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                    </svg>
+                    <span>English Voice</span>
+                </label>
+                <select
+                    id="voiceSelect"
+                    class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-800 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition cursor-pointer"
+                >
+                    <option value="">Loading available voices...</option>
+                </select>
+                <p id="voiceHint" class="text-xs text-slate-400">Voices are provided by your browser and operating system.</p>
+            </div>
+
+            <!-- Reading Speed Control -->
+            <div class="space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <label for="speedSlider" class="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                        <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                        <span>Reading Speed</span>
+                    </label>
+                    <span id="speedValue" class="px-2.5 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 text-sm font-bold tabular-nums">1.0x</span>
+                </div>
+                <div class="pt-2">
+                    <input
+                        id="speedSlider"
+                        type="range"
+                        min="0.5"
+                        max="2.0"
+                        step="0.1"
+                        value="1.0"
+                        class="w-full speed-slider"
+                    >
+                    <div class="flex justify-between text-xs text-slate-400 mt-2 font-medium">
+                        <span>0.5x (Slow)</span>
+                        <span>1.0x (Normal)</span>
+                        <span>1.5x (Fast)</span>
+                        <span>2.0x (Very Fast)</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="pt-2 text-center text-xs text-slate-400">
+            Powered by the Web Speech API &bull; Best experienced in Google Chrome
+        </footer>
+    </main>
+
+    <!-- Application Logic -->
+    <script>
+        // DOM Elements
+        const sentenceInput = document.getElementById('sentenceInput');
+        const readBtn = document.getElementById('readBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const pauseLabel = document.getElementById('pauseLabel');
+        const pauseIcon = document.getElementById('pauseIcon');
+        const stopBtn = document.getElementById('stopBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const readingDisplay = document.getElementById('readingDisplay');
+        const voiceSelect = document.getElementById('voiceSelect');
+        const speedSlider = document.getElementById('speedSlider');
+        const speedValue = document.getElementById('speedValue');
+        const wordCountEl = document.getElementById('wordCount');
+        const statusBadge = document.getElementById('statusBadge');
+        const statusDot = document.getElementById('statusDot');
+        const statusText = document.getElementById('statusText');
+        const messageBanner = document.getElementById('messageBanner');
+        const messageText = document.getElementById('messageText');
+
+        // Web Speech API check
+        const synth = window.speechSynthesis;
+        let voices = [];
+        let wordEntries = []; // Stores { word, start, end, element }
+        let isPaused = false;
+        let currentUtterance = null;
+
+        /**
+         * Displays a non-blocking banner message (replaces alert()).
+         */
+        function showMessage(text) {
+            messageText.textContent = text;
+            messageBanner.classList.remove('hidden');
+        }
+
+        function hideMessage() {
+            messageBanner.classList.add('hidden');
+        }
+
+        /**
+         * Updates the visual status pill in the header.
+         */
+        function setStatus(state, label) {
+            statusText.textContent = label;
+            statusBadge.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold self-start sm:self-center transition-colors';
+            statusDot.className = 'w-2 h-2 rounded-full';
+
+            if (state === 'speaking') {
+                statusBadge.classList.add('bg-indigo-100', 'text-indigo-700');
+                statusDot.classList.add('bg-indigo-600', 'animate-pulse');
+            } else if (state === 'paused') {
+                statusBadge.classList.add('bg-amber-100', 'text-amber-700');
+                statusDot.classList.add('bg-amber-500');
+            } else {
+                statusBadge.classList.add('bg-slate-100', 'text-slate-600');
+                statusDot.classList.add('bg-slate-400');
+            }
+        }
+
+        /**
+         * Loads available voices and prioritizes English voices cleanly.
+         * Handles Chrome's async voice loading via onvoiceschanged.
+         */
+        function populateVoices() {
+            if (!synth) return;
+
+            const allVoices = synth.getVoices();
+            if (!allVoices.length) return;
+
+            // Filter English voices first; fall back to all voices if none found
+            const englishVoices = allVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+            voices = englishVoices.length > 0 ? englishVoices : allVoices;
+
+            // Sort voices: Google US/UK English first, then alphabetically by name
+            voices.sort((a, b) => {
+                const aScore = (a.name.includes('Google') ? 2 : 0) + (a.lang === 'en-US' ? 1 : 0);
+                const bScore = (b.name.includes('Google') ? 2 : 0) + (b.lang === 'en-US' ? 1 : 0);
+                if (bScore !== aScore) return bScore - aScore;
+                return a.name.localeCompare(b.name);
+            });
+
+            const previousValue = voiceSelect.value;
+            voiceSelect.innerHTML = '';
+
+            voices.forEach((voice, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = `${voice.name} (${voice.lang})${voice.default ? ' — Default' : ''}`;
+                voiceSelect.appendChild(option);
+            });
+
+            // Restore selection if possible
+            if (previousValue && voices[previousValue]) {
+                voiceSelect.value = previousValue;
+            }
+        }
+
+        /**
+         * Breaks the sentence into word spans and maps each word's exact
+         * character start/end index to match SpeechSynthesisUtterance.onboundary.
+         */
+        function renderWords(text) {
+            readingDisplay.innerHTML = '';
+            wordEntries = [];
+
+            const trimmed = text.trim();
+            if (!trimmed) {
+                readingDisplay.innerHTML = '<span class="text-slate-400 text-base font-normal">Your sentence will appear here word by word as it is read aloud...</span>';
+                wordCountEl.textContent = '0 words';
+                return;
+            }
+
+            // Match every non-whitespace token along with its character position
+            const regex = /\S+/g;
+            let match;
+            while ((match = regex.exec(text)) !== null) {
+                const word = match[0];
+                const start = match.index;
+                const end = start + word.length;
+
+                const span = document.createElement('span');
+                span.textContent = word;
+                span.className = 'word-span';
+                span.dataset.start = start;
+                span.dataset.end = end;
+
+                readingDisplay.appendChild(span);
+                wordEntries.push({ word, start, end, element: span });
+            }
+
+            const count = wordEntries.length;
+            wordCountEl.textContent = `${count} ${count === 1 ? 'word' : 'words'}`;
+        }
+
+        /**
+         * Removes all active and spoken highlight classes.
+         */
+        function resetHighlights() {
+            wordEntries.forEach(entry => {
+                entry.element.classList.remove('word-active', 'word-spoken');
+            });
+        }
+
+        /**
+         * Highlights the word corresponding to the given character index from onboundary.
+         */
+        function highlightWordByCharIndex(charIndex) {
+            // Find the word entry whose range covers or starts at charIndex
+            let activeIndex = -1;
+            for (let i = 0; i < wordEntries.length; i++) {
+                const entry = wordEntries[i];
+                if (charIndex >= entry.start && charIndex < entry.end) {
+                    activeIndex = i;
+                    break;
+                }
+                // Fallback for slight offset before punctuation or whitespace
+                if (charIndex >= entry.start && (i === wordEntries.length - 1 || charIndex < wordEntries[i + 1].start)) {
+                    activeIndex = i;
+                    break;
+                }
+            }
+
+            if (activeIndex === -1) return;
+
+            wordEntries.forEach((entry, idx) => {
+                if (idx < activeIndex) {
+                    entry.element.classList.remove('word-active');
+                    entry.element.classList.add('word-spoken');
+                } else if (idx === activeIndex) {
+                    entry.element.classList.remove('word-spoken');
+                    entry.element.classList.add('word-active');
+                } else {
+                    entry.element.classList.remove('word-active', 'word-spoken');
+                }
+            });
+        }
+
+        /**
+         * Updates playback button states.
+         */
+        function updateButtons(isPlaying) {
+            pauseBtn.disabled = !isPlaying;
+            stopBtn.disabled = !isPlaying;
+
+            if (!isPlaying) {
+                isPaused = false;
+                pauseLabel.textContent = 'Pause';
+                pauseIcon.innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
+            }
+        }
+
+        /**
+         * Starts reading the sentence out loud using Web Speech API.
+         */
+        function startReading() {
+            if (!synth) {
+                showMessage('Sorry, your browser does not support the Web Speech API. Please try Google Chrome.');
+                return;
+            }
+
+            const text = sentenceInput.value;
+            if (!text.trim()) {
+                showMessage('Please enter an English sentence before pressing Read Out Loud.');
+                sentenceInput.focus();
+                return;
+            }
+
+            hideMessage();
+
+            // Cancel any ongoing speech first
+            synth.cancel();
+            isPaused = false;
+
+            // Ensure display matches current text
+            renderWords(text);
+            resetHighlights();
+
+            try {
+                const utterance = new SpeechSynthesisUtterance(text);
+                currentUtterance = utterance;
+
+                // Assign selected voice
+                const selectedIndex = parseInt(voiceSelect.value, 10);
+                if (!isNaN(selectedIndex) && voices[selectedIndex]) {
+                    utterance.voice = voices[selectedIndex];
+                    utterance.lang = voices[selectedIndex].lang;
+                } else {
+                    utterance.lang = 'en-US';
+                }
+
+                // Assign reading speed
+                utterance.rate = parseFloat(speedSlider.value) || 1.0;
+
+                // Speech lifecycle events
+                utterance.onstart = () => {
+                    setStatus('speaking', 'Reading...');
+                    updateButtons(true);
+                };
+
+                utterance.onboundary = (event) => {
+                    if (event.name === 'word') {
+                        highlightWordByCharIndex(event.charIndex);
+                    }
+                };
+
+                utterance.onend = () => {
+                    resetHighlights();
+                    setStatus('ready', 'Finished');
+                    updateButtons(false);
+                    currentUtterance = null;
+                };
+
+                utterance.onerror = (event) => {
+                    // Ignore intentional cancellations
+                    if (event.error === 'canceled' || event.error === 'interrupted') {
+                        return;
+                    }
+                    resetHighlights();
+                    setStatus('ready', 'Ready');
+                    updateButtons(false);
+                    showMessage(`Speech error occurred: ${event.error}. Please try a different voice.`);
+                };
+
+                synth.speak(utterance);
+            } catch (err) {
+                showMessage('Could not start speech synthesis. Please refresh and try again.');
+                setStatus('ready', 'Ready');
+                updateButtons(false);
+            }
+        }
+
+        /**
+         * Toggles pause and resume.
+         */
+        function togglePause() {
+            if (!synth || !synth.speaking) return;
+
+            if (isPaused) {
+                synth.resume();
+                isPaused = false;
+                pauseLabel.textContent = 'Pause';
+                pauseIcon.innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
+                setStatus('speaking', 'Reading...');
+            } else {
+                synth.pause();
+                isPaused = true;
+                pauseLabel.textContent = 'Resume';
+                pauseIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+                setStatus('paused', 'Paused');
+            }
+        }
+
+        /**
+         * Stops playback and resets highlights cleanly.
+         */
+        function stopReading() {
+            if (synth) {
+                synth.cancel();
+            }
+            resetHighlights();
+            setStatus('ready', 'Ready');
+            updateButtons(false);
+            currentUtterance = null;
+        }
+
+        // Event Listeners
+        readBtn.addEventListener('click', startReading);
+        pauseBtn.addEventListener('click', togglePause);
+        stopBtn.addEventListener('click', stopReading);
+
+        clearBtn.addEventListener('click', () => {
+            stopReading();
+            sentenceInput.value = '';
+            renderWords('');
+            sentenceInput.focus();
+        });
+
+        sentenceInput.addEventListener('input', () => {
+            if (synth && synth.speaking) {
+                stopReading();
+            }
+            hideMessage();
+            renderWords(sentenceInput.value);
+        });
+
+        speedSlider.addEventListener('input', () => {
+            const val = parseFloat(speedSlider.value).toFixed(1);
+            speedValue.textContent = `${val}x`;
+        });
+
+        // Initialization
+        window.addEventListener('DOMContentLoaded', () => {
+            if (!('speechSynthesis' in window)) {
+                showMessage('Your browser does not support the Web Speech API. Please open this app in Google Chrome.');
+                readBtn.disabled = true;
+            } else {
+                populateVoices();
+                // Handle Chrome's asynchronous voice loading
+                if (typeof synth.onvoiceschanged !== 'undefined') {
+                    synth.onvoiceschanged = populateVoices;
+                }
+            }
+            renderWords(sentenceInput.value);
+        });
+    </script>
+</body>
+</html>

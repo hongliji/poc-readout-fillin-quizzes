@@ -11,7 +11,8 @@
       "answer": "awareness",
       "sentenceBefore": "Consumer education programs help raise public ",
       "sentenceAfter": " of how advertising influences daily buying habits.",
-      "hint": "名詞「意識、認知」，raise awareness of... 意為「提高對……的意識」。"
+      "hint": "名詞「意識、認知」，raise awareness of... 意為「提高對……的意識」。",
+      "translation": "消費者教育課程有助提升大眾對廣告如何影響日常消費習慣的意識。"
     },
     {
       "id": 2,
@@ -19,7 +20,8 @@
       "answer": "eye level",
       "sentenceBefore": "Supermarkets usually place the most expensive brands at ",
       "sentenceAfter": " so shoppers notice them first.",
-      "hint": "名詞片語「視線高度、與眼睛齊平的位置」，常搭配介系詞 at（at eye level）。"
+      "hint": "名詞片語「視線高度、與眼睛齊平的位置」，常搭配介系詞 at（at eye level）。",
+      "translation": "超市通常把最貴的品牌放在視線高度，讓顧客最先注意到。"
     },
     {
       "id": 3,
@@ -27,7 +29,8 @@
       "answer": "aim",
       "sentenceBefore": "The main ",
       "sentenceAfter": " of placing snacks near the checkout counter is to encourage last-minute additions to the basket.",
-      "hint": "名詞「目的、目標」，受定冠詞 The 與形容詞 main 修飾。"
+      "hint": "名詞「目的、目標」，受定冠詞 The 與形容詞 main 修飾。",
+      "translation": "把零食放在結帳櫃檯旁的主要目的，是鼓勵顧客在最後一刻順手加購。"
     },
     {
       "id": 4,
@@ -35,7 +38,8 @@
       "answer": "take advantage of",
       "sentenceBefore": "Smart shoppers ",
       "sentenceAfter": " seasonal discounts to stock up on household supplies they regularly use.",
-      "hint": "片語「利用、善用」，主詞為複數名詞 shoppers，用原形。"
+      "hint": "片語「利用、善用」，主詞為複數名詞 shoppers，用原形。",
+      "translation": "精明的消費者會利用季節折扣，囤積平日常用的家庭用品。"
     },
     {
       "id": 5,
@@ -43,7 +47,8 @@
       "answer": "strategy",
       "sentenceBefore": "Placing daily essentials like milk and eggs at the very back of the store is a common marketing ",
       "sentenceAfter": ".",
-      "hint": "名詞「策略、計謀」，marketing strategy 意為「行銷策略」。"
+      "hint": "名詞「策略、計謀」，marketing strategy 意為「行銷策略」。",
+      "translation": "把牛奶、雞蛋等日用品放在賣場最深處，是常見的行銷策略。"
     },
     {
       "id": 6,
@@ -51,7 +56,8 @@
       "answer": "display",
       "sentenceBefore": "Bookstores often ",
       "sentenceAfter": " bestselling novels on tables right inside the front door to catch readers' attention.",
-      "hint": "及物動詞「陳列、展示」，主詞為複數名詞 Bookstores，用原形動詞。"
+      "hint": "及物動詞「陳列、展示」，主詞為複數名詞 Bookstores，用原形動詞。",
+      "translation": "書店常在正門內的桌上陳列暢銷小說，以吸引讀者目光。"
     },
     {
       "id": 7,
@@ -59,7 +65,8 @@
       "answer": "similarly",
       "sentenceBefore": "Department stores play relaxing background music to slow shoppers down; ",
       "sentenceAfter": ", online shops use personalized recommendations to keep users browsing longer.",
-      "hint": "副詞「同樣地、類似地」，置於分號後修飾整個子句，連接前後兩個類似的行銷做法。"
+      "hint": "副詞「同樣地、類似地」，置於分號後修飾整個子句，連接前後兩個類似的行銷做法。",
+      "translation": "百貨公司播放舒緩音樂放慢顧客腳步；同樣地，網店也用個人化推薦讓使用者逛更久。"
     }
   ]
 }

@@ -11,7 +11,8 @@
       "answer": "within reach",
       "sentenceBefore": "Convenience stores place small, inexpensive items ",
       "sentenceAfter": " of customers standing in the checkout line.",
-      "hint": "片語「伸手可及之處、在……範圍內」，常搭配介系詞 of（within reach of...）。"
+      "hint": "片語「伸手可及之處、在……範圍內」，常搭配介系詞 of（within reach of...）。",
+      "translation": "便利商店會把小巧平價的商品放在排隊結帳顧客伸手可及之處。"
     },
     {
       "id": 2,
@@ -19,7 +20,8 @@
       "answer": "line up",
       "sentenceBefore": "During lunch hour, office workers ",
       "sentenceAfter": " in front of the food truck to order sandwiches and iced tea.",
-      "hint": "片語「排隊、成排排列」，主詞為複數名詞 workers，用原形。"
+      "hint": "片語「排隊、成排排列」，主詞為複數名詞 workers，用原形。",
+      "translation": "午餐時間，上班族在餐車前排隊點三明治與冰茶。"
     },
     {
       "id": 3,
@@ -27,7 +29,8 @@
       "answer": "set up",
       "sentenceBefore": "The staff worked early in the morning to ",
       "sentenceAfter": " tasting booths near the supermarket entrance.",
-      "hint": "片語「設置、建立、擺設」，不定詞 to 之後用原形。"
+      "hint": "片語「設置、建立、擺設」，不定詞 to 之後用原形。",
+      "translation": "工作人員一大早就在超市入口附近架設試吃攤位。"
     },
     {
       "id": 4,
@@ -35,7 +38,8 @@
       "answer": "invitingly",
       "sentenceBefore": "Rows of warm, golden croissants were arranged ",
       "sentenceAfter": " behind the glass bakery counter.",
-      "hint": "副詞「誘人地、吸引人地」，修飾動詞 were arranged。"
+      "hint": "副詞「誘人地、吸引人地」，修飾動詞 were arranged。",
+      "translation": "一排排溫熱金黃的可頌誘人地擺放在烘焙坊玻璃櫃檯後方。"
     },
     {
       "id": 5,
@@ -43,7 +47,8 @@
       "answer": "aim",
       "sentenceBefore": "The new loyalty program ",
       "sentenceAfter": " to reward repeat buyers with points that can be redeemed for free drinks.",
-      "hint": "及物動詞「旨在、打算」，主詞為單數名詞 program，常用句型 aim to V。（注意第三人稱單數變化 aims）"
+      "hint": "及物動詞「旨在、打算」，主詞為單數名詞 program，常用句型 aim to V。（注意第三人稱單數變化 aims）",
+      "translation": "新的會員計畫旨在提供點數回饋回頭客，可用來兌換免費飲品。"
     },
     {
       "id": 6,
@@ -51,7 +56,8 @@
       "answer": "clever",
       "sentenceBefore": "Using warm lighting to make fresh produce look more appealing is a ",
       "sentenceAfter": " retail technique.",
-      "hint": "形容詞「巧妙的、聰明的」，修飾後方名詞片語 retail technique。"
+      "hint": "形容詞「巧妙的、聰明的」，修飾後方名詞片語 retail technique。",
+      "translation": "用溫暖燈光讓生鮮蔬果看起來更誘人，是一項巧妙的零售技巧。"
     },
     {
       "id": 7,
@@ -59,7 +65,8 @@
       "answer": "visible",
       "sentenceBefore": "The bright yellow price tags were clearly ",
       "sentenceAfter": " from the entrance of the convenience store.",
-      "hint": "形容詞「看得見的、明顯的」，置於 be 動詞 were 之後作主詞補語。"
+      "hint": "形容詞「看得見的、明顯的」，置於 be 動詞 were 之後作主詞補語。",
+      "translation": "亮黃色的價格標籤從便利商店入口就清楚可見。"
     }
   ]
 }

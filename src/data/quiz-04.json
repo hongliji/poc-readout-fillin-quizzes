@@ -11,7 +11,8 @@
       "answer": "urge",
       "sentenceBefore": "Seeing the bright red clearance sign, he felt a sudden ",
       "sentenceAfter": " to buy a pair of sneakers he did not actually need.",
-      "hint": "名詞「衝動、強烈慾望」，受不定冠詞 a 與形容詞 sudden 修飾，常接不定詞 to V。"
+      "hint": "名詞「衝動、強烈慾望」，受不定冠詞 a 與形容詞 sudden 修飾，常接不定詞 to V。",
+      "translation": "看到鮮紅的清倉標誌，他突然很想買一雙其實不需要的運動鞋。"
     },
     {
       "id": 2,
@@ -19,7 +20,8 @@
       "answer": "start off",
       "sentenceBefore": "Many stores ",
       "sentenceAfter": " the shopping route with fresh flowers and colorful fruits to create a pleasant first impression.",
-      "hint": "片語「以……開始、出發」，主詞為複數名詞 stores，用原形。"
+      "hint": "片語「以……開始、出發」，主詞為複數名詞 stores，用原形。",
+      "translation": "許多店家在購物路線起點擺放鮮花與繽紛水果，營造愉悅的第一印象。"
     },
     {
       "id": 3,
@@ -27,7 +29,8 @@
       "answer": "eventual",
       "sentenceBefore": "Careful store design guides shoppers along a planned path toward their ",
       "sentenceAfter": " purchase at the counter.",
-      "hint": "形容詞「最終的、結果的」，修飾後方名詞 purchase。"
+      "hint": "形容詞「最終的、結果的」，修飾後方名詞 purchase。",
+      "translation": "細心的店面設計會沿著規劃路線引導顧客，最終在櫃檯完成消費。"
     },
     {
       "id": 4,
@@ -35,7 +38,8 @@
       "answer": "cash register",
       "sentenceBefore": "While waiting by the ",
       "sentenceAfter": " to pay for her groceries, she picked up a travel-sized hand cream.",
-      "hint": "名詞片語「收銀機」，指結帳櫃檯的收銀機。"
+      "hint": "名詞片語「收銀機」，指結帳櫃檯的收銀機。",
+      "translation": "在收銀機旁排隊結帳時，她順手拿了一條隨身護手霜。"
     },
     {
       "id": 5,
@@ -43,7 +47,8 @@
       "answer": "offer",
       "sentenceBefore": "The supermarket is running a special weekend ",
       "sentenceAfter": " where shoppers get a second box of cereal for half price.",
-      "hint": "名詞「特價優惠、提議」，special offer 意為「特惠活動」。"
+      "hint": "名詞「特價優惠、提議」，special offer 意為「特惠活動」。",
+      "translation": "超市正推出週末特惠，顧客購買第二盒穀片可享半價。"
     },
     {
       "id": 6,
@@ -51,7 +56,8 @@
       "answer": "trap",
       "sentenceBefore": "Falling into the ",
       "sentenceAfter": " of buying items just because they are marked '50% off' can quickly drain your wallet.",
-      "hint": "名詞「陷阱、圈套」，fall into the trap of... 意為「掉入……的陷阱」。"
+      "hint": "名詞「陷阱、圈套」，fall into the trap of... 意為「掉入……的陷阱」。",
+      "translation": "只因標示「五折」就買單，掉入這種陷阱很快就會讓荷包見底。"
     },
     {
       "id": 7,
@@ -59,7 +65,8 @@
       "answer": "profit",
       "sentenceBefore": "After subtracting rent and ingredient costs, the bakery made a modest ",
       "sentenceAfter": " in its first month.",
-      "hint": "名詞「利潤、收益」，make a profit 意為「賺取利潤」。"
+      "hint": "名詞「利潤、收益」，make a profit 意為「賺取利潤」。",
+      "translation": "扣除租金與食材成本後，這家麵包店首月賺得了微薄的利潤。"
     }
   ]
 }

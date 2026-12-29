@@ -11,7 +11,8 @@
       "answer": "urge",
       "sentenceBefore": "Consumer experts ",
       "sentenceAfter": " shoppers to make a written grocery list before entering a supermarket so they avoid overspending.",
-      "hint": "及物動詞「力勸、催促」，常見句型為 urge + 受詞 + to V。"
+      "hint": "及物動詞「力勸、催促」，常見句型為 urge + 受詞 + to V。",
+      "translation": "消保專家建議顧客進超市前先寫好購物清單，以免過度消費。"
     },
     {
       "id": 2,
@@ -19,7 +20,8 @@
       "answer": "similar",
       "sentenceBefore": "The two smartphone models look almost ",
       "sentenceAfter": " on the outside, but their camera sensors are quite different.",
-      "hint": "形容詞「相似的」，用於連綴動詞 look 之後。"
+      "hint": "形容詞「相似的」，用於連綴動詞 look 之後。",
+      "translation": "這兩款智慧型手機外觀幾乎一樣，但相機感光元件卻大不相同。"
     },
     {
       "id": 3,
@@ -27,7 +29,8 @@
       "answer": "beverage",
       "sentenceBefore": "After walking around the mall all afternoon, he stopped at a café to order a cold ",
       "sentenceAfter": ".",
-      "hint": "名詞「飲料」，置於不定冠詞 a 與形容詞 cold 之後，用單數。"
+      "hint": "名詞「飲料」，置於不定冠詞 a 與形容詞 cold 之後，用單數。",
+      "translation": "在商場逛了一整個下午後，他走進咖啡館點了一杯冰飲料。"
     },
     {
       "id": 4,
@@ -35,7 +38,8 @@
       "answer": "offer",
       "sentenceBefore": "Many clothing brands ",
       "sentenceAfter": " free shipping when your total order exceeds a certain amount.",
-      "hint": "及物動詞「提供」，主詞為複數名詞 brands，用原形動詞。"
+      "hint": "及物動詞「提供」，主詞為複數名詞 brands，用原形動詞。",
+      "translation": "許多服飾品牌在訂單總額超過一定門檻時會提供免運費。"
     },
     {
       "id": 5,
@@ -43,7 +47,8 @@
       "answer": "trap",
       "sentenceBefore": "Maze-like store layouts are sometimes designed to ",
       "sentenceAfter": " shoppers into walking past dozens of promotional shelves before reaching the exit.",
-      "hint": "及物動詞「誘使、困住」，不定詞 to 之後用原形動詞（trap sb. into V-ing）。"
+      "hint": "及物動詞「誘使、困住」，不定詞 to 之後用原形動詞（trap sb. into V-ing）。",
+      "translation": "迷宮般的賣場動線有時是為了引導顧客在離開前經過數十排促銷貨架。"
     },
     {
       "id": 6,
@@ -51,7 +56,8 @@
       "answer": "aware",
       "sentenceBefore": "When shoppers are ",
       "sentenceAfter": " of common retail tricks, they can make calmer and smarter spending decisions.",
-      "hint": "形容詞「察覺到的、意識到的」，常用搭配為 be aware of...。"
+      "hint": "形容詞「察覺到的、意識到的」，常用搭配為 be aware of...。",
+      "translation": "當顧客察覺到常見的零售手法時，就能做出更冷靜、明智的消費決定。"
     },
     {
       "id": 7,
@@ -59,7 +65,8 @@
       "answer": "customer",
       "sentenceBefore": "Every ",
       "sentenceAfter": " who spends over five hundred dollars today will receive a reusable shopping bag.",
-      "hint": "名詞「顧客、消費者」，置於 Every 之後，用單數。"
+      "hint": "名詞「顧客、消費者」，置於 Every 之後，用單數。",
+      "translation": "今天消費超過五百元的每位顧客，都可獲贈一個環保購物袋。"
     }
   ]
 }

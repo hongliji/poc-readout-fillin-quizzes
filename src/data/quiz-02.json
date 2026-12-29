@@ -11,7 +11,8 @@
       "answer": "familiar",
       "sentenceBefore": "Walking into the neighborhood bakery felt comforting because the warm smell of freshly baked bread was so ",
       "sentenceAfter": " to her.",
-      "hint": "形容詞「熟悉的」，常搭配介系詞 to 或 with（be familiar to/with...）。"
+      "hint": "形容詞「熟悉的」，常搭配介系詞 to 或 with（be familiar to/with...）。",
+      "translation": "走進社區麵包店讓她感到安心，因為剛出爐麵包的溫暖香氣對她來說十分熟悉。"
     },
     {
       "id": 2,
@@ -19,7 +20,8 @@
       "answer": "purchase",
       "sentenceBefore": "Please keep your receipt in case you need to return or exchange your ",
       "sentenceAfter": " within seven days.",
-      "hint": "名詞「購買物、採購」，受所有格 your 修飾，作 return or exchange 的受詞。"
+      "hint": "名詞「購買物、採購」，受所有格 your 修飾，作 return or exchange 的受詞。",
+      "translation": "請保留收據，以備七天內退換所購商品之用。"
     },
     {
       "id": 3,
@@ -27,7 +29,8 @@
       "answer": "profit",
       "sentenceBefore": "Small local shops can ",
       "sentenceAfter": " from using social media to announce daily specials to nearby residents.",
-      "hint": "動詞「獲益、得利」，常搭配介系詞 from（profit from...）。"
+      "hint": "動詞「獲益、得利」，常搭配介系詞 from（profit from...）。",
+      "translation": "在地小店可以透過社群媒體向附近居民公告每日特惠，藉此獲益。"
     },
     {
       "id": 4,
@@ -35,7 +38,8 @@
       "answer": "goodies",
       "sentenceBefore": "The gift basket was packed with homemade cookies, chocolates, and other sweet ",
       "sentenceAfter": ".",
-      "hint": "名詞「好吃的東西、糖果點心」，口語中常用複數 goodies。"
+      "hint": "名詞「好吃的東西、糖果點心」，口語中常用複數 goodies。",
+      "translation": "禮籃裡裝滿了手工餅乾、巧克力和其他美味點心。"
     },
     {
       "id": 5,
@@ -43,7 +47,8 @@
       "answer": "similarity",
       "sentenceBefore": "There is a striking ",
       "sentenceAfter": " between the layout of modern supermarkets and the design of popular shopping apps.",
-      "hint": "名詞「相似之處、類似性」，置於不定冠詞 a 與形容詞 striking 之後。"
+      "hint": "名詞「相似之處、類似性」，置於不定冠詞 a 與形容詞 striking 之後。",
+      "translation": "現代超市的動線配置與熱門購物 App 的設計有著驚人的相似之處。"
     },
     {
       "id": 6,
@@ -51,7 +56,8 @@
       "answer": "profitable",
       "sentenceBefore": "Selling freshly brewed coffee alongside pastries proved to be a highly ",
       "sentenceAfter": " business model for the café.",
-      "hint": "形容詞「有利潤的、賺錢的」，修飾後方名詞片語 business model。"
+      "hint": "形容詞「有利潤的、賺錢的」，修飾後方名詞片語 business model。",
+      "translation": "將現煮咖啡搭配糕點銷售，證明是這家咖啡館非常賺錢的商業模式。"
     },
     {
       "id": 7,
@@ -59,7 +65,8 @@
       "answer": "eye-catching",
       "sentenceBefore": "The bright neon poster featured an ",
       "sentenceAfter": " design that immediately drew shoppers toward the sale rack.",
-      "hint": "複合形容詞「引人注目的、吸睛的」，修飾名詞 design。"
+      "hint": "複合形容詞「引人注目的、吸睛的」，修飾名詞 design。",
+      "translation": "明亮的霓虹海報採用吸睛設計，立刻將顧客吸引到特價架旁。"
     }
   ]
 }

@@ -428,21 +428,20 @@ const totalQuestions = quiz.questions.length;
                       class="rounded-xl bg-white/90 border border-indigo-100/80 px-4 py-3.5 text-base sm:text-lg leading-relaxed text-slate-700 font-medium flex flex-wrap items-center shadow-sm"
                       aria-live="polite"
                     ></div>
-                    <div
-                      id="readout-translation-${q.id}"
-                      class="readout-translation"
-                      aria-hidden="true"
-                    >
-                      <div class="readout-translation-inner">
-                        <div class="rounded-xl bg-indigo-50/60 border border-indigo-100/80 px-4 py-3 text-sm sm:text-base text-slate-600 flex items-start gap-2.5">
-                          <span class="inline-flex items-center gap-1 shrink-0 px-2 py-0.5 rounded-md bg-indigo-100/80 text-indigo-700 text-xs font-semibold mt-0.5">
-                            <i class="fa-solid fa-language" aria-hidden="true"></i>
-                            中文翻譯
-                          </span>
-                          <p id="readout-translation-text-${q.id}" class="leading-relaxed m-0"></p>
-                        </div>
-                      </div>
-                    </div>
+                    ${
+                      typeof q.translation === 'string' && q.translation.trim()
+                        ? `<div
+                            id="readout-translation-${q.id}"
+                            class="mt-3 rounded-xl bg-indigo-50/60 border border-indigo-100/80 px-4 py-3 text-sm sm:text-base text-slate-600 flex items-start gap-2.5"
+                          >
+                            <span class="inline-flex items-center gap-1 shrink-0 px-2 py-0.5 rounded-md bg-indigo-100/80 text-indigo-700 text-xs font-semibold mt-0.5">
+                              <i class="fa-solid fa-language" aria-hidden="true"></i>
+                              中文翻譯
+                            </span>
+                            <p id="readout-translation-text-${q.id}" class="leading-relaxed m-0"></p>
+                          </div>`
+                        : ''
+                    }
                   </div>
                 </div>
               </div>
@@ -498,23 +497,9 @@ const totalQuestions = quiz.questions.length;
 
     const translationText = document.getElementById(`readout-translation-text-${q.id}`);
     if (translationText) {
-      translationText.textContent = q.translation || '';
+      translationText.textContent =
+        typeof q.translation === 'string' ? q.translation.trim() : '';
     }
-  }
-
-  function showReadoutTranslation(id) {
-    const box = document.getElementById(`readout-translation-${id}`);
-    const text = document.getElementById(`readout-translation-text-${id}`);
-    if (!box || !text || !text.textContent.trim()) return;
-    box.classList.add('is-visible');
-    box.setAttribute('aria-hidden', 'false');
-  }
-
-  function hideReadoutTranslation(id) {
-    const box = document.getElementById(`readout-translation-${id}`);
-    if (!box) return;
-    box.classList.remove('is-visible');
-    box.setAttribute('aria-hidden', 'true');
   }
 
   function clearFallbackTimer() {
@@ -922,14 +907,12 @@ const totalQuestions = quiz.questions.length;
     }
 
     hideReadoutError(id);
-    hideReadoutTranslation(id);
 
     if (!speechSupported || !synth) {
       showReadoutError(
         id,
         '此瀏覽器不支援語音朗讀功能。請改用 Chrome、Edge 或 Safari。'
       );
-      showReadoutTranslation(id);
       return;
     }
 
@@ -1000,7 +983,6 @@ const totalQuestions = quiz.questions.length;
         activeQuestionId = null;
         currentUtterance = null;
         isPaused = false;
-        showReadoutTranslation(id);
       };
 
       utterance.onerror = (event) => {
@@ -1071,7 +1053,6 @@ const totalQuestions = quiz.questions.length;
     if (activeQuestionId === id) {
       stopAnyActiveReadout();
     }
-    hideReadoutTranslation(id);
     const drawer = document.getElementById(`readout-drawer-${id}`);
     if (drawer) {
       drawer.classList.remove('is-open');
@@ -1192,7 +1173,6 @@ const totalQuestions = quiz.questions.length;
         drawer.classList.remove('is-open');
         drawer.setAttribute('aria-hidden', 'true');
       }
-      hideReadoutTranslation(q.id);
       const topBtn = document.getElementById(`readout-btn-${q.id}`);
       if (topBtn) {
         topBtn.setAttribute('aria-expanded', 'false');
